@@ -13,6 +13,7 @@ interface InvitationGateProps {
   isOpen: boolean;
   audioEnabled: boolean;
   onToggleAudio: () => void;
+  onStartAudio?: () => void;
   onEnter: () => void;
 }
 
@@ -20,6 +21,7 @@ export const InvitationGate: React.FC<InvitationGateProps> = ({
   isOpen,
   audioEnabled,
   onToggleAudio,
+  onStartAudio,
   onEnter,
 }) => {
   const [isOpening, setIsOpening] = useState(false);
@@ -34,6 +36,8 @@ export const InvitationGate: React.FC<InvitationGateProps> = ({
   const handleOpen = () => {
     if (isOpening) return;
     setIsOpening(true);
+    // Unlock HTML5 Audio synchronously inside the user tap gesture for iOS/mobile Safari
+    onStartAudio?.();
     window.setTimeout(() => {
       onEnter();
     }, shouldReduceMotion ? 100 : 950);

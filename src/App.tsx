@@ -80,11 +80,18 @@ export const App: React.FC = () => {
     return () => window.removeEventListener("keydown", onKeyDown);
   });
 
+  const handleStartAudio = async () => {
+    if (!audioEnabled) {
+      const started = await ambientAudio.start();
+      setAudioEnabled(started);
+    }
+  };
+
   const handleEnterInvitation = async () => {
     setGateOpen(true);
     setActivePage(0);
     setDirection(1);
-    if (!audioEnabled) {
+    if (!audioEnabled && !ambientAudio.isPlaying()) {
       const started = await ambientAudio.start();
       setAudioEnabled(started);
     }
@@ -101,7 +108,7 @@ export const App: React.FC = () => {
   };
 
   const handleReplayGate = () => {
-    ambientAudio.stop();
+    ambientAudio.reset();
     setAudioEnabled(false);
     setGateOpen(false);
     setActivePage(0);
@@ -161,6 +168,7 @@ export const App: React.FC = () => {
         isOpen={gateOpen}
         audioEnabled={audioEnabled}
         onToggleAudio={handleToggleAudio}
+        onStartAudio={() => void handleStartAudio()}
         onEnter={handleEnterInvitation}
       />
 
