@@ -1,61 +1,16 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Check, Clock, Copy, ExternalLink, MapPin, Navigation } from "lucide-react";
 import { weddingConfig, type WeddingEvent } from "../data/weddingConfig";
 
-interface TimeRemaining {
-  days: number;
-  hours: number;
-  minutes: number;
-  seconds: number;
-  phase: "upcoming" | "nikah-day" | "walima-day" | "mubarak";
+interface VenueSectionProps {
+  activeId: "nikah" | "walima";
+  onSelectId: (id: "nikah" | "walima") => void;
 }
 
-function computeCountdown(): TimeRemaining {
-  const now = Date.now();
-  const nikahStart = new Date(weddingConfig.events.nikah.isoStart).getTime();
-  const walimaStart = new Date(weddingConfig.events.walima.isoStart).getTime();
-  const walimaEnd = new Date(weddingConfig.events.walima.isoEnd).getTime();
-
-  if (now >= walimaEnd) {
-    return { days: 0, hours: 0, minutes: 0, seconds: 0, phase: "mubarak" };
-  }
-  if (now >= nikahStart && now < walimaStart) {
-    const diff = walimaStart - now;
-    return {
-      days: Math.floor(diff / (1000 * 60 * 60 * 24)),
-      hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
-      minutes: Math.floor((diff / (1000 * 60)) % 60),
-      seconds: Math.floor((diff / 1000) % 60),
-      phase: "nikah-day",
-    };
-  }
-  if (now >= walimaStart && now < walimaEnd) {
-    return { days: 0, hours: 0, minutes: 0, seconds: 0, phase: "walima-day" };
-  }
-
-  const diff = Math.max(0, nikahStart - now);
-  return {
-    days: Math.floor(diff / (1000 * 60 * 60 * 24)),
-    hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
-    minutes: Math.floor((diff / (1000 * 60)) % 60),
-    seconds: Math.floor((diff / 1000) % 60),
-    phase: "upcoming",
-  };
-}
-
-export const VenueSection: React.FC = () => {
-  const [activeId, setActiveId] = useState<"nikah" | "walima">("nikah");
-  const [countdown, setCountdown] = useState<TimeRemaining>(computeCountdown);
+export const VenueSection: React.FC<VenueSectionProps> = ({ activeId, onSelectId }) => {
   const [copied, setCopied] = useState(false);
   const shouldReduceMotion = useReducedMotion();
-
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      setCountdown(computeCountdown());
-    }, 1000);
-    return () => window.clearInterval(interval);
-  }, []);
 
   const activeEvent: WeddingEvent =
     activeId === "nikah" ? weddingConfig.events.nikah : weddingConfig.events.walima;
@@ -73,7 +28,7 @@ export const VenueSection: React.FC = () => {
 
   return (
     <section
-      aria-label="Countdown, Ceremonies, and Venue Locations"
+      aria-label="Venue Locations and Route Directions"
       className="relative min-h-full flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#0C182D] via-[#0F1E37] to-[#08101E] silk-grain pl-6 pr-11 sm:pl-8 sm:pr-12 pt-13 pb-21 text-center text-[#FAF7F4]"
     >
       <div
@@ -85,40 +40,18 @@ export const VenueSection: React.FC = () => {
       />
       <div className="pointer-events-none absolute inset-3 rounded-[26px] border border-[#E2CCA5]/28" />
 
-      {/* Top: Counting Down to Forever */}
+      {/* Header */}
       <div className="relative z-10">
-        <p className="font-display italic text-2xl text-[#E2CCA5]">
-          {countdown.phase === "mubarak"
-            ? "BarakAllahu Lakuma"
-            : countdown.phase === "walima-day"
-              ? "Dawat-e-Walima Today"
-              : "Counting Down to Forever"}
-        </p>
-
-        <div className="mt-2 mx-auto grid max-w-[290px] grid-cols-4 gap-1.5">
-          {[
-            { label: "Days", value: countdown.days },
-            { label: "Hours", value: countdown.hours },
-            { label: "Minutes", value: countdown.minutes },
-            { label: "Seconds", value: countdown.seconds },
-          ].map((unit) => (
-            <div
-              key={unit.label}
-              className="rounded-xl border border-[#CBD2DC]/25 bg-[#12213C]/85 py-1.5 text-center shadow-sm"
-            >
-              <div className="font-display text-2xl font-semibold text-[#FAF7F4] tabular-nums leading-none">
-                {String(unit.value).padStart(2, "0")}
-              </div>
-              <div className="mt-0.5 font-engraved text-[7.5px] tracking-[0.14em] uppercase text-[#A6B9C8]">
-                {unit.label}
-              </div>
-            </div>
-          ))}
-        </div>
+        <span className="font-engraved text-[9.5px] tracking-[0.26em] uppercase text-[#E2CCA5]">
+          Find Your Way
+        </span>
+        <h2 className="mt-0.5 font-display text-3xl font-semibold text-[#FAF7F4]">
+          Ceremony <span className="italic text-[#E2CCA5]">Venues</span>
+        </h2>
       </div>
 
-      {/* Middle: Easy-Access Nikah & Walima Switcher + Venue Details */}
-      <div className="relative z-10 my-auto space-y-2.5 py-2">
+      {/* Middle: Switcher + Detailed Venue Card + Animated Route Map */}
+      <div className="relative z-10 my-auto space-y-3 py-2">
         <div className="mx-auto grid max-w-[310px] grid-cols-2 gap-1.5 rounded-2xl border border-[#CBD2DC]/20 bg-[#0A1324] p-1">
           {(["nikah", "walima"] as const).map((id) => {
             const ev = weddingConfig.events[id];
@@ -128,7 +61,7 @@ export const VenueSection: React.FC = () => {
                 key={id}
                 type="button"
                 onClick={() => {
-                  setActiveId(id);
+                  onSelectId(id);
                   setCopied(false);
                 }}
                 className={`rounded-xl px-2.5 py-2 text-left transition-all ${
@@ -149,42 +82,42 @@ export const VenueSection: React.FC = () => {
         </div>
 
         {/* Venue Card + Animated Route Grid (Zero Scan QR) */}
-        <div className="mx-auto max-w-[310px] rounded-[22px] border border-[#E2CCA5]/35 bg-[#0D182C]/90 p-3.5 text-center shadow-[0_16px_40px_rgba(0,0,0,0.45)]">
+        <div className="mx-auto max-w-[310px] rounded-[24px] border border-[#E2CCA5]/35 bg-[#0D182C]/90 p-4 text-center shadow-[0_16px_40px_rgba(0,0,0,0.45)]">
           <div className="inline-flex items-center gap-1.5 text-[10px] font-engraved tracking-[0.18em] uppercase text-[#E2CCA5]">
             <Clock className="w-3 h-3" />
-            <span>{activeEvent.timeDisplay}</span>
+            <span>{activeEvent.dateDisplay} · {activeEvent.timeDisplay}</span>
           </div>
 
-          <h3 className="mt-1 font-display text-2xl font-semibold text-[#FAF7F4] leading-tight">
+          <h3 className="mt-1.5 font-display text-2xl font-semibold text-[#FAF7F4] leading-tight">
             {activeEvent.venueName}
           </h3>
-          <p className="mt-1 text-[11px] leading-relaxed text-[#CBD2DC]/90">
+          <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#CBD2DC]/90">
             {activeEvent.venueFullAddress}
           </p>
 
           {/* Stylized Jogeshwari West Animated Route Map */}
-          <div className="mt-2.5 relative h-24 w-full overflow-hidden rounded-xl border border-[#CBD2DC]/20 bg-[#121D32]">
-            <svg viewBox="0 0 320 110" className="h-full w-full" aria-hidden="true">
-              <rect x="14" y="10" width="74" height="28" rx="4" fill="#1C2C49" stroke="#CBD2DC" strokeOpacity="0.12" />
-              <rect x="102" y="10" width="96" height="28" rx="4" fill="#1C2C49" stroke="#CBD2DC" strokeOpacity="0.12" />
-              <rect x="212" y="10" width="94" height="28" rx="4" fill="#1C2C49" stroke="#CBD2DC" strokeOpacity="0.12" />
+          <div className="mt-3 relative h-32 w-full overflow-hidden rounded-xl border border-[#CBD2DC]/20 bg-[#121D32]">
+            <svg viewBox="0 0 320 130" className="h-full w-full" aria-hidden="true">
+              <rect x="14" y="12" width="74" height="32" rx="4" fill="#1C2C49" stroke="#CBD2DC" strokeOpacity="0.12" />
+              <rect x="102" y="12" width="96" height="32" rx="4" fill="#1C2C49" stroke="#CBD2DC" strokeOpacity="0.12" />
+              <rect x="212" y="12" width="94" height="32" rx="4" fill="#1C2C49" stroke="#CBD2DC" strokeOpacity="0.12" />
 
-              <rect x="14" y="48" width="74" height="26" rx="4" fill="#1C2C49" stroke="#CBD2DC" strokeOpacity="0.12" />
-              <rect x="102" y="48" width="96" height="26" rx="4" fill="#1C2C49" stroke="#CBD2DC" strokeOpacity="0.12" />
-              <rect x="212" y="48" width="94" height="26" rx="4" fill="#1C2C49" stroke="#CBD2DC" strokeOpacity="0.12" />
+              <rect x="14" y="56" width="74" height="30" rx="4" fill="#1C2C49" stroke="#CBD2DC" strokeOpacity="0.12" />
+              <rect x="102" y="56" width="96" height="30" rx="4" fill="#1C2C49" stroke="#CBD2DC" strokeOpacity="0.12" />
+              <rect x="212" y="56" width="94" height="30" rx="4" fill="#1C2C49" stroke="#CBD2DC" strokeOpacity="0.12" />
 
-              <rect x="14" y="84" width="292" height="16" rx="4" fill="#1C2C49" stroke="#CBD2DC" strokeOpacity="0.12" />
+              <rect x="14" y="98" width="292" height="20" rx="4" fill="#1C2C49" stroke="#CBD2DC" strokeOpacity="0.12" />
 
               <motion.path
                 key={activeId}
                 d={
                   activeId === "nikah"
-                    ? "M 54 94 L 54 43 L 198 43 L 198 22"
-                    : "M 54 94 L 151 94 L 151 43 L 248 43 L 248 22"
+                    ? "M 54 110 L 54 50 L 198 50 L 198 26"
+                    : "M 54 110 L 151 110 L 151 50 L 248 50 L 248 26"
                 }
                 fill="none"
                 stroke="#E2CCA5"
-                strokeWidth="2.4"
+                strokeWidth="2.5"
                 strokeDasharray="5 5"
                 strokeLinecap="round"
                 initial={shouldReduceMotion ? false : { pathLength: 0, opacity: 0.4 }}
@@ -192,30 +125,30 @@ export const VenueSection: React.FC = () => {
                 transition={{ duration: 1.0, ease: "easeOut" }}
               />
 
-              <circle cx="54" cy="94" r="4" fill="#4B74C2" stroke="#FAF7F4" strokeWidth="1.5" />
+              <circle cx="54" cy="110" r="4.5" fill="#4B74C2" stroke="#FAF7F4" strokeWidth="1.5" />
 
-              <g transform={activeId === "nikah" ? "translate(198, 22)" : "translate(248, 22)"}>
+              <g transform={activeId === "nikah" ? "translate(198, 26)" : "translate(248, 26)"}>
                 {!shouldReduceMotion && (
                   <motion.circle
-                    r="11"
+                    r="12"
                     fill="#E2CCA5"
                     initial={{ scale: 0.5, opacity: 0.6 }}
                     animate={{ scale: 1.6, opacity: 0 }}
                     transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut" }}
                   />
                 )}
-                <circle r="5.5" fill="#E2CCA5" />
-                <circle r="2" fill="#0F131B" />
+                <circle r="6" fill="#E2CCA5" />
+                <circle r="2.2" fill="#0F131B" />
               </g>
             </svg>
 
-            <div className="absolute bottom-1.5 right-2 rounded-full bg-[#09101E]/85 px-2 py-0.5 text-[9.5px] font-medium text-[#E2CCA5] border border-[#C6A87C]/30 inline-flex items-center gap-1">
+            <div className="absolute bottom-2 right-2 rounded-full bg-[#09101E]/85 px-2.5 py-0.5 text-[10px] font-medium text-[#E2CCA5] border border-[#C6A87C]/30 inline-flex items-center gap-1">
               <MapPin className="w-2.5 h-2.5" />
               <span>{activeEvent.venueShortLocation}</span>
             </div>
           </div>
 
-          <p className="mt-2 font-display italic text-xs text-[#D9BCB4]">
+          <p className="mt-2.5 font-display italic text-[13px] text-[#D9BCB4]">
             {activeEvent.etiquetteNote}
           </p>
         </div>

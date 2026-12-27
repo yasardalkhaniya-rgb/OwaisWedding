@@ -2,17 +2,18 @@ import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   BookHeart,
+  Calendar,
   ChevronDown,
   ChevronUp,
   Home,
   MapPin,
-  Sparkles,
   Volume2,
   VolumeX,
 } from "lucide-react";
 import { InvitationGate } from "./components/InvitationGate";
 import { HeroSection } from "./components/HeroSection";
-import { NikahRevealSection } from "./components/NikahRevealSection";
+import { CalendarGallerySection } from "./components/CalendarGallerySection";
+import { CeremonyFlipModal } from "./components/CeremonyFlipModal";
 import { VenueSection } from "./components/VenueSection";
 import { ClosingSection } from "./components/ClosingSection";
 import { AmbientParticles } from "./components/ornaments/AmbientParticles";
@@ -20,13 +21,18 @@ import { ambientAudio } from "./utils/ambientAudio";
 import { weddingConfig } from "./data/weddingConfig";
 
 const TOTAL_PAGES = 4;
-const PAGE_LABELS = ["Invite", "Nikah", "Location", "Duas"];
+const PAGE_LABELS = ["Invite", "Dates", "Location", "Duas"];
 
 export const App: React.FC = () => {
   const [gateOpen, setGateOpen] = useState(false);
   const [audioEnabled, setAudioEnabled] = useState(false);
   const [activePage, setActivePage] = useState<number>(0);
   const [direction, setDirection] = useState<number>(1);
+  const [venueEventId, setVenueEventId] = useState<"nikah" | "walima">("nikah");
+  const [ceremonyModal, setCeremonyModal] = useState<{
+    isOpen: boolean;
+    eventId: "nikah" | "walima";
+  }>({ isOpen: false, eventId: "nikah" });
 
   const shouldReduceMotion = useReducedMotion();
   const touchStartX = useRef<number | null>(null);
@@ -57,9 +63,9 @@ export const App: React.FC = () => {
     };
   }, [audioEnabled, gateOpen]);
 
-  // Keyboard vertical navigation
+  // Keyboard vertical navigation when no modal popup is open
   useEffect(() => {
-    if (!gateOpen) return;
+    if (!gateOpen || ceremonyModal.isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "ArrowDown" || e.key === "PageDown") {
         e.preventDefault();
@@ -101,8 +107,13 @@ export const App: React.FC = () => {
     setActivePage(0);
   };
 
+  const handleOpenLocationFromCard = (eventId: "nikah" | "walima") => {
+    setVenueEventId(eventId);
+    goToPage(2);
+  };
+
   const handleWheelNavigation = (e: React.WheelEvent<HTMLElement>) => {
-    if (!gateOpen) return;
+    if (!gateOpen || ceremonyModal.isOpen) return;
     if (Math.abs(e.deltaY) < 28) return;
 
     const el = pageContainerRef.current;
@@ -158,12 +169,17 @@ export const App: React.FC = () => {
         className="relative h-full sm:h-[min(860px,calc(100dvh-32px))] w-full max-w-[460px] overflow-hidden bg-[#0C182D] sm:rounded-[34px] sm:border sm:border-[#C6A87C]/40 sm:shadow-[0_32px_90px_rgba(0,0,0,0.75)]"
         onWheel={handleWheelNavigation}
         onTouchStart={(e) => {
-          if (!gateOpen) return;
+          if (!gateOpen || ceremonyModal.isOpen) return;
           touchStartX.current = e.touches[0].clientX;
           touchStartY.current = e.touches[0].clientY;
         }}
         onTouchEnd={(e) => {
-          if (!gateOpen || touchStartX.current === null || touchStartY.current === null) {
+          if (
+            !gateOpen ||
+            ceremonyModal.isOpen ||
+            touchStartX.current === null ||
+            touchStartY.current === null
+          ) {
             return;
           }
           const dx = e.changedTouches[0].clientX - touchStartX.current;
@@ -288,14 +304,22 @@ export const App: React.FC = () => {
               className="h-full w-full overflow-y-auto no-scrollbar"
             >
               {activePage === 0 && <HeroSection onNextPage={() => goToPage(1)} />}
-              {activePage === 1 && <NikahRevealSection />}
-              {activePage === 2 && <VenueSection />}
+              {activePage === 1 && (
+                <CalendarGallerySection
+                  onOpenCeremonyPopup={(eventId) =>
+                    setCeremonyModal({ isOpen: true, eventId })
+                  }
+                />
+              )}
+              {activePage === 2 && (
+                <VenueSection activeId={venueEventId} onSelectId={setVenueEventId} />
+              )}
               {activePage === 3 && <ClosingSection onReplayGate={handleReplayGate} />}
             </motion.div>
           </AnimatePresence>
         </div>
 
-        {/* Bottom 4-Tab Easy-Access Vertical Page Bar (No Events Tab, No RSVP) */}
+        {/* Bottom 4-Tab Easy-Access Vertical Page Bar (No Event Tab, No RSVP) */}
         {gateOpen && (
           <nav
             aria-label="Invitation Pages Navigation"
@@ -304,7 +328,7 @@ export const App: React.FC = () => {
             <div className="grid grid-cols-4 gap-1 text-[10.5px] font-medium text-[#CBD2DC]">
               {[
                 { idx: 0, label: "Invite", icon: Home },
-                { idx: 1, label: "Nikah", icon: Sparkles },
+                { idx: 1, label: "Dates", icon: Calendar },
                 { idx: 2, label: "Location", icon: MapPin },
                 { idx: 3, label: "Duas", icon: BookHeart },
               ].map((tab) => {
@@ -331,6 +355,14 @@ export const App: React.FC = () => {
           </nav>
         )}
       </main>
+
+      {/* 3D Flip-Card PopUp Modal triggered from Nikah & Dawat-e-Walima tabs below Calendar */}
+      <CeremonyFlipModal
+        isOpen={ceremonyModal.isOpen}
+        initialEventId={ceremonyModal.eventId}
+        onClose={() => setCeremonyModal((prev) => ({ ...prev, isOpen: false }))}
+        onOpenLocation={handleOpenLocationFromCard}
+      />
 
       <span className="sr-only">
         {weddingConfig.couple.groomFirstName} and {weddingConfig.couple.brideFirstName} — Nikah and
