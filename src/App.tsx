@@ -240,20 +240,20 @@ export const App: React.FC = () => {
         {gateOpen && (
           <aside
             aria-label="Vertical Page Navigation Rail"
-            className="absolute right-2 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-2 rounded-full border border-[#C6A87C]/40 bg-[#08101E]/85 backdrop-blur-md py-2 px-1 shadow-lg"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-1.5 rounded-full border border-[#C6A87C]/35 bg-[#08101E]/85 backdrop-blur-md py-1.5 px-0.5 shadow-lg"
           >
             <button
               type="button"
               onClick={() => goToPage(activePage - 1)}
               disabled={activePage === 0}
               aria-label="Previous page (Up)"
-              className={`flex h-6 w-6 items-center justify-center rounded-full text-[#E2CCA5] transition-all ${
+              className={`flex h-5 w-5 items-center justify-center rounded-full text-[#E2CCA5] transition-all ${
                 activePage === 0
                   ? "opacity-25 cursor-not-allowed"
                   : "hover:bg-[#1D2F50] hover:scale-105"
               }`}
             >
-              <ChevronUp className="w-3.5 h-3.5" />
+              <ChevronUp className="w-3 h-3" />
             </button>
 
             <div className="flex flex-col items-center gap-1.5 py-0.5">
@@ -266,7 +266,7 @@ export const App: React.FC = () => {
                   aria-current={activePage === idx ? "page" : undefined}
                   className={`w-1.5 rounded-full transition-all duration-300 ${
                     activePage === idx
-                      ? "h-5 bg-[#E2CCA5]"
+                      ? "h-4 bg-[#E2CCA5]"
                       : "h-1.5 bg-[#CBD2DC]/45 hover:bg-[#CBD2DC]/85"
                   }`}
                 />
@@ -278,13 +278,13 @@ export const App: React.FC = () => {
               onClick={() => goToPage(activePage + 1)}
               disabled={activePage === TOTAL_PAGES - 1}
               aria-label="Next page (Down)"
-              className={`flex h-6 w-6 items-center justify-center rounded-full text-[#E2CCA5] transition-all ${
+              className={`flex h-5 w-5 items-center justify-center rounded-full text-[#E2CCA5] transition-all ${
                 activePage === TOTAL_PAGES - 1
                   ? "opacity-25 cursor-not-allowed"
                   : "hover:bg-[#1D2F50] hover:scale-105"
               }`}
             >
-              <ChevronDown className="w-3.5 h-3.5" />
+              <ChevronDown className="w-3 h-3" />
             </button>
           </aside>
         )}

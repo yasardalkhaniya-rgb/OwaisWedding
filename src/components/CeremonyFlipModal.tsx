@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Clock, Heart, MapPin, RotateCw, Sparkles, X } from "lucide-react";
+import { Clock, MapPin, RotateCw, X } from "lucide-react";
 import { weddingConfig, type WeddingEvent } from "../data/weddingConfig";
 import {
   BotanicalZariSprig,
   MughalKhatamRosette,
   MughalScallopedArch,
 } from "./ornaments/IslamicOrnaments";
+import nikahSigningImg from "../assets/nikah-signing.jpg";
+import mughalCourtyardImg from "../assets/mughal-courtyard.jpg";
 
 interface CeremonyFlipModalProps {
   isOpen: boolean;
@@ -68,10 +70,10 @@ export const CeremonyFlipModal: React.FC<CeremonyFlipModalProps> = ({
           aria-label={`${activeEvent.label} 3D Flip Card`}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.92, y: 18 }}
+            initial={{ opacity: 0, scale: 0.94, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.92, y: 14 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            exit={{ opacity: 0, scale: 0.94, y: 10 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-[360px]"
           >
@@ -117,13 +119,13 @@ export const CeremonyFlipModal: React.FC<CeremonyFlipModalProps> = ({
                     ? { duration: 0.05 }
                     : { type: "spring", stiffness: 170, damping: 21, mass: 0.88 }
                 }
-                className="preserve-3d relative min-h-[380px] w-full"
+                className="preserve-3d relative min-h-[420px] w-full"
               >
-                {/* FRONT FACE */}
+                {/* FRONT FACE (With Bespoke Nikah / Mughal Courtyard Artwork!) */}
                 <div
                   aria-hidden={isFlipped}
                   inert={isFlipped}
-                  className={`backface-hidden absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[28px] p-6 shadow-[0_24px_60px_rgba(0,0,0,0.55)] ${
+                  className={`backface-hidden absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[28px] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.55)] ${
                     isFlipped ? "pointer-events-none" : "pointer-events-auto"
                   } ${
                     isNikah
@@ -150,40 +152,43 @@ export const CeremonyFlipModal: React.FC<CeremonyFlipModalProps> = ({
                     className="absolute inset-0 z-0 cursor-pointer rounded-[28px] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#E2CCA5]"
                   />
 
-                  <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-15">
+                  <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-12">
                     <MughalKhatamRosette className="w-56 h-56" tone={isNikah ? "slate" : "silver"} />
                   </div>
 
-                  <div className="pointer-events-none absolute -right-5 -bottom-5 opacity-45">
+                  <div className="pointer-events-none absolute -right-5 -bottom-5 opacity-40">
                     <BotanicalZariSprig
-                      className="w-32 h-32"
+                      className="w-28 h-28"
                       variant={isNikah ? "bride" : "groom"}
                       flip
                     />
                   </div>
 
                   <div className="pointer-events-none relative z-10 text-center">
-                    <div className="mx-auto w-44 -mt-1">
+                    <div className="mx-auto w-40 -mt-1">
                       <MughalScallopedArch
-                        className="w-full h-9"
+                        className="w-full h-7"
                         strokeColor={isNikah ? "#B59469" : "#CBD2DC"}
                       />
                     </div>
                   </div>
 
-                  <div className="pointer-events-none relative z-10 my-auto flex flex-col items-center text-center">
-                    <div
-                      className={`mb-3 flex h-12 w-12 items-center justify-center rounded-full border ${
+                  {/* Bespoke Nikah / Courtyard Artwork Framed Inside Card */}
+                  <div className="pointer-events-none relative z-10 my-1 overflow-hidden rounded-[18px] border border-[#C6A87C]/50 shadow-md">
+                    <img
+                      src={isNikah ? nikahSigningImg : mughalCourtyardImg}
+                      alt={
                         isNikah
-                          ? "border-[#C6A87C]/60 bg-[#FAF7F4] text-[#8A6D46]"
-                          : "border-[#4B74C2]/65 bg-[#1B253B] text-[#E2CCA5]"
-                      }`}
-                    >
-                      {isNikah ? <Sparkles className="w-5 h-5" /> : <Heart className="w-5 h-5" />}
-                    </div>
+                          ? "Sacred Nikah Nama signing hands in Owais and Fatima attire"
+                          : "Illuminated Mughal courtyard under crescent twilight sky"
+                      }
+                      className="h-36 w-full object-cover"
+                    />
+                  </div>
 
+                  <div className="pointer-events-none relative z-10 my-auto flex flex-col items-center text-center pt-1">
                     <span
-                      className={`font-engraved text-[10px] tracking-[0.24em] uppercase ${
+                      className={`font-engraved text-[10px] tracking-[0.22em] uppercase ${
                         isNikah ? "text-[#2F518F]" : "text-[#A6B9C8]"
                       }`}
                     >
@@ -191,7 +196,7 @@ export const CeremonyFlipModal: React.FC<CeremonyFlipModalProps> = ({
                     </span>
 
                     <h3
-                      className={`mt-2 font-display text-4xl font-semibold leading-none ${
+                      className={`mt-1 font-display text-3xl sm:text-4xl font-semibold leading-none ${
                         isNikah ? "text-[#0F131B]" : "zari-shimmer-text"
                       }`}
                     >
@@ -199,7 +204,7 @@ export const CeremonyFlipModal: React.FC<CeremonyFlipModalProps> = ({
                     </h3>
 
                     <p
-                      className={`mt-2 inline-flex items-center gap-1.5 text-xs font-medium ${
+                      className={`mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium ${
                         isNikah ? "text-[#5E7080]" : "text-[#CBD2DC]"
                       }`}
                     >
@@ -208,7 +213,7 @@ export const CeremonyFlipModal: React.FC<CeremonyFlipModalProps> = ({
                     </p>
 
                     <p
-                      className={`mt-2 text-sm font-semibold ${
+                      className={`mt-1 text-xs font-semibold ${
                         isNikah ? "text-[#1A2130]" : "text-[#FAF7F4]"
                       }`}
                     >
@@ -216,7 +221,7 @@ export const CeremonyFlipModal: React.FC<CeremonyFlipModalProps> = ({
                     </p>
                   </div>
 
-                  <div className="pointer-events-none relative z-10 text-center pb-1">
+                  <div className="pointer-events-none relative z-10 text-center pb-0.5 pt-1">
                     <span
                       className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 font-engraved text-[10px] tracking-[0.22em] uppercase ${
                         isNikah
@@ -275,7 +280,7 @@ export const CeremonyFlipModal: React.FC<CeremonyFlipModalProps> = ({
 
                   <div className="pointer-events-none relative z-10 my-auto space-y-3 text-left">
                     <div
-                      className={`rounded-2xl border p-3 text-xs leading-relaxed ${
+                      className={`rounded-2xl border p-3.5 text-xs leading-relaxed ${
                         isNikah
                           ? "border-[#CBD2DC]/20 bg-[#0D182C]/80 text-[#E5EBF2]"
                           : "border-[#C6A87C]/35 bg-[#F4ECE4]/85 text-[#343C4A]"
@@ -288,7 +293,7 @@ export const CeremonyFlipModal: React.FC<CeremonyFlipModalProps> = ({
                     </div>
 
                     <div
-                      className={`rounded-2xl border p-3 text-xs leading-relaxed ${
+                      className={`rounded-2xl border p-3.5 text-xs leading-relaxed ${
                         isNikah
                           ? "border-[#C6A87C]/35 bg-[#C6A87C]/10 text-[#E2CCA5]"
                           : "border-[#2F518F]/25 bg-[#2F518F]/8 text-[#223458]"
