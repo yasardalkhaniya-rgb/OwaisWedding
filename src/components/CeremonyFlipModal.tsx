@@ -179,12 +179,10 @@ export const CeremonyFlipModal: React.FC<CeremonyFlipModalProps> = ({
                       src={isNikah ? nikahSigningImg : walimaCoupleImg}
                       alt={
                         isNikah
-                          ? "Sacred Nikah Nama signing hands in Owais and Fatima attire"
+                          ? "Nikah Nama signing for Owais Petiwala and Fatima Ghadai on 10th January 2027"
                           : "Faceless illustration of Owais and Fatima in Walima attire with golden halo"
                       }
-                      className={`w-full object-cover ${
-                        isNikah ? "h-36 object-center" : "aspect-video object-center"
-                      }`}
+                      className="aspect-video w-full object-cover object-center"
                     />
                   </div>
 
