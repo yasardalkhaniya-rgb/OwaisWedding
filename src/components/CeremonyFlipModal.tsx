@@ -180,10 +180,10 @@ export const CeremonyFlipModal: React.FC<CeremonyFlipModalProps> = ({
                       alt={
                         isNikah
                           ? "Sacred Nikah Nama signing hands in Owais and Fatima attire"
-                          : "Owais and Fatima standing together in Walima attire under Mughal arches"
+                          : "Faceless illustration of Owais and Fatima in Walima attire with golden halo"
                       }
                       className={`w-full object-cover ${
-                        isNikah ? "h-36 object-center" : "h-42 object-[50%_38%]"
+                        isNikah ? "h-36 object-center" : "aspect-video object-center"
                       }`}
                     />
                   </div>
