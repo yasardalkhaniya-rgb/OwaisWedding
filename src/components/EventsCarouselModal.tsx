@@ -2,9 +2,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   Calendar,
-  CalendarPlus,
-  ChevronLeft,
-  ChevronRight,
+  ChevronDown,
+  ChevronUp,
   Clock,
   Heart,
   MapPin,
@@ -13,7 +12,6 @@ import {
   X,
 } from "lucide-react";
 import { weddingConfig, type WeddingEvent } from "../data/weddingConfig";
-import { downloadIcsFile } from "../utils/calendar";
 import {
   BotanicalZariSprig,
   MughalKhatamRosette,
@@ -41,7 +39,7 @@ export const EventsCarouselModal: React.FC<EventsCarouselModalProps> = ({
   const [activeIndex, setActiveIndex] = useState<number>(initialIndex);
   const [flippedMap, setFlippedMap] = useState<Record<string, boolean>>({});
   const shouldReduceMotion = useReducedMotion();
-  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
 
   useEffect(() => {
     if (isOpen) {
@@ -54,8 +52,8 @@ export const EventsCarouselModal: React.FC<EventsCarouselModalProps> = ({
     if (!isOpen) return;
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight") setActiveIndex(1);
-      if (e.key === "ArrowLeft") setActiveIndex(0);
+      if (e.key === "ArrowDown") setActiveIndex(1);
+      if (e.key === "ArrowUp") setActiveIndex(0);
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
@@ -86,14 +84,14 @@ export const EventsCarouselModal: React.FC<EventsCarouselModalProps> = ({
           aria-modal="true"
           aria-label="Ceremony Flip Cards"
           onTouchStart={(e) => {
-            touchStartX.current = e.touches[0].clientX;
+            touchStartY.current = e.touches[0].clientY;
           }}
           onTouchEnd={(e) => {
-            if (touchStartX.current === null) return;
-            const deltaX = e.changedTouches[0].clientX - touchStartX.current;
-            touchStartX.current = null;
-            if (deltaX < -45) setActiveIndex(1);
-            if (deltaX > 45) setActiveIndex(0);
+            if (touchStartY.current === null) return;
+            const deltaY = e.changedTouches[0].clientY - touchStartY.current;
+            touchStartY.current = null;
+            if (deltaY < -45) setActiveIndex(1);
+            if (deltaY > 45) setActiveIndex(0);
           }}
         >
           <motion.div
@@ -111,7 +109,7 @@ export const EventsCarouselModal: React.FC<EventsCarouselModalProps> = ({
                   Ceremony Details
                 </p>
                 <p className="text-xs text-[#CBD2DC]/85">
-                  Tap card to flip · Swipe or use arrows
+                  Tap card to flip · Swipe up/down or use arrows
                 </p>
               </div>
               <button
@@ -124,47 +122,31 @@ export const EventsCarouselModal: React.FC<EventsCarouselModalProps> = ({
               </button>
             </div>
 
-            {/* Carousel Card Frame */}
-            <div className="relative flex items-center">
-              {/* Prev Ceremony Arrow (Z-elevated cleanly above 3D plane) */}
+            {/* Vertical Ceremony Switcher (Top Up Arrow) */}
+            <div className="mb-2 flex justify-center">
               <button
                 type="button"
                 onClick={() => setActiveIndex(0)}
                 disabled={activeIndex === 0}
                 aria-label="Previous ceremony (The Nikah)"
-                style={{ transform: "translateZ(90px)" }}
-                className={`absolute -left-4 z-40 flex h-9 w-9 items-center justify-center rounded-full border border-[#C6A87C]/60 bg-[#0F131B]/95 text-[#E2CCA5] shadow-lg transition-all ${
+                className={`inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#C6A87C]/60 bg-[#0F131B]/95 text-[#E2CCA5] shadow-lg transition-all ${
                   activeIndex === 0
                     ? "opacity-25 cursor-not-allowed"
                     : "hover:scale-105 hover:bg-[#1B2436]"
                 }`}
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronUp className="w-4 h-4" />
               </button>
+            </div>
 
-              {/* Next Ceremony Arrow (Z-elevated cleanly above 3D plane) */}
-              <button
-                type="button"
-                onClick={() => setActiveIndex(1)}
-                disabled={activeIndex === 1}
-                aria-label="Next ceremony (Dawat-e-Walima)"
-                style={{ transform: "translateZ(90px)" }}
-                className={`absolute -right-4 z-40 flex h-9 w-9 items-center justify-center rounded-full border border-[#C6A87C]/60 bg-[#0F131B]/95 text-[#E2CCA5] shadow-lg transition-all ${
-                  activeIndex === 1
-                    ? "opacity-25 cursor-not-allowed"
-                    : "hover:scale-105 hover:bg-[#1B2436]"
-                }`}
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-
-              {/* Animated Card Switcher + 3D Flip */}
+            {/* Vertical Animated Card Switcher + 3D Flip */}
+            <div className="relative">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeEvent.id}
-                  initial={shouldReduceMotion ? false : { opacity: 0, x: activeIndex === 1 ? 45 : -45 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={shouldReduceMotion ? undefined : { opacity: 0, x: activeIndex === 1 ? -45 : 45 }}
+                  initial={shouldReduceMotion ? false : { opacity: 0, y: activeIndex === 1 ? 45 : -45 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={shouldReduceMotion ? undefined : { opacity: 0, y: activeIndex === 1 ? -45 : 45 }}
                   transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                   className="perspective-1400 w-full"
                 >
@@ -175,7 +157,7 @@ export const EventsCarouselModal: React.FC<EventsCarouselModalProps> = ({
                         ? { duration: 0.05 }
                         : { type: "spring", stiffness: 170, damping: 21, mass: 0.88 }
                     }
-                    className="preserve-3d relative min-h-[430px] w-full"
+                    className="preserve-3d relative min-h-[410px] w-full"
                   >
                     {/* FRONT FACE (TAP TO REVEAL) */}
                     <div
@@ -373,42 +355,24 @@ export const EventsCarouselModal: React.FC<EventsCarouselModalProps> = ({
                       </div>
 
                       <div className="relative z-20 space-y-2.5">
-                        <div className="grid grid-cols-2 gap-2">
-                          <button
-                            type="button"
-                            tabIndex={isFlipped ? 0 : -1}
-                            onClick={() => {
-                              onClose();
-                              onOpenLocation(activeEvent.id);
-                            }}
-                            className={`${
-                              isFlipped ? "pointer-events-auto" : "pointer-events-none"
-                            } inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-semibold transition-colors ${
-                              isNikah
-                                ? "bg-[#E2CCA5] text-[#0F131B] hover:bg-[#FAF7F4]"
-                                : "bg-[#0F131B] text-[#FAF7F4] hover:bg-[#2F518F]"
-                            }`}
-                          >
-                            <MapPin className="w-3.5 h-3.5" />
-                            <span>Find Way</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            tabIndex={isFlipped ? 0 : -1}
-                            onClick={() => downloadIcsFile(activeEvent)}
-                            className={`${
-                              isFlipped ? "pointer-events-auto" : "pointer-events-none"
-                            } inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors ${
-                              isNikah
-                                ? "border-[#CBD2DC]/35 text-[#FAF7F4] hover:bg-[#CBD2DC]/10"
-                                : "border-[#C6A87C]/60 text-[#1A2130] hover:bg-[#C6A87C]/15"
-                            }`}
-                          >
-                            <CalendarPlus className="w-3.5 h-3.5" />
-                            <span>Add Cal</span>
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          tabIndex={isFlipped ? 0 : -1}
+                          onClick={() => {
+                            onClose();
+                            onOpenLocation(activeEvent.id);
+                          }}
+                          className={`${
+                            isFlipped ? "pointer-events-auto" : "pointer-events-none"
+                          } flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition-colors ${
+                            isNikah
+                              ? "bg-[#E2CCA5] text-[#0F131B] hover:bg-[#FAF7F4]"
+                              : "bg-[#0F131B] text-[#FAF7F4] hover:bg-[#2F518F]"
+                          }`}
+                        >
+                          <MapPin className="w-3.5 h-3.5" />
+                          <span>Find Your Way (Map &amp; QR)</span>
+                        </button>
 
                         <p className="pointer-events-none flex items-center justify-center gap-1.5 font-engraved text-[10px] tracking-[0.22em] uppercase opacity-75">
                           <RotateCw className="w-3 h-3" />
@@ -421,25 +385,41 @@ export const EventsCarouselModal: React.FC<EventsCarouselModalProps> = ({
               </AnimatePresence>
             </div>
 
-            {/* Bottom Carousel Dots & Event Switcher Pills */}
-            <div className="mt-4 flex items-center justify-center gap-3">
-              {EVENTS_LIST.map((ev, idx) => {
-                const active = activeIndex === idx;
-                return (
-                  <button
-                    key={ev.id}
-                    type="button"
-                    onClick={() => setActiveIndex(idx)}
-                    className={`rounded-full px-3.5 py-1.5 text-[11px] font-medium transition-all ${
-                      active
-                        ? "bg-[#E2CCA5] text-[#0F131B] font-semibold shadow-sm"
-                        : "border border-[#CBD2DC]/25 bg-[#151C2B]/80 text-[#CBD2DC] hover:border-[#E2CCA5]/50"
-                    }`}
-                  >
-                    {ev.label}
-                  </button>
-                );
-              })}
+            {/* Bottom Vertical Down Arrow + Ceremony Pills */}
+            <div className="mt-2.5 flex flex-col items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setActiveIndex(1)}
+                disabled={activeIndex === 1}
+                aria-label="Next ceremony (Dawat-e-Walima)"
+                className={`inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#C6A87C]/60 bg-[#0F131B]/95 text-[#E2CCA5] shadow-lg transition-all ${
+                  activeIndex === 1
+                    ? "opacity-25 cursor-not-allowed"
+                    : "hover:scale-105 hover:bg-[#1B2436]"
+                }`}
+              >
+                <ChevronDown className="w-4 h-4" />
+              </button>
+
+              <div className="flex items-center justify-center gap-3">
+                {EVENTS_LIST.map((ev, idx) => {
+                  const active = activeIndex === idx;
+                  return (
+                    <button
+                      key={ev.id}
+                      type="button"
+                      onClick={() => setActiveIndex(idx)}
+                      className={`rounded-full px-3.5 py-1.5 text-[11px] font-medium transition-all ${
+                        active
+                          ? "bg-[#E2CCA5] text-[#0F131B] font-semibold shadow-sm"
+                          : "border border-[#CBD2DC]/25 bg-[#151C2B]/80 text-[#CBD2DC] hover:border-[#E2CCA5]/50"
+                      }`}
+                    >
+                      {ev.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </motion.div>
         </motion.div>

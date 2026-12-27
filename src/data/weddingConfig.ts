@@ -98,7 +98,7 @@ export const weddingConfig = {
     } satisfies WeddingEvent,
   },
   contacts: [
-    // Replace with Groom's family phone numbers for Tap-to-Call & WhatsApp RSVP
+    // Replace with Groom's family phone numbers for Tap-to-Call
     { name: "Mushtaq Petiwala", phone: "+91XXXXXXXXXX" },
     { name: "Family Contact", phone: "+91XXXXXXXXXX" },
   ] satisfies ContactPerson[],

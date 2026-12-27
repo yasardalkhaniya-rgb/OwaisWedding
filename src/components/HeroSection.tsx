@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { weddingConfig } from "../data/weddingConfig";
 import {
   BotanicalZariSprig,
@@ -78,7 +78,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNextPage }) => {
   return (
     <section
       aria-label="Sacred Opening and Couple Introduction"
-      className="relative min-h-full flex flex-col justify-between overflow-hidden bg-[#F7F3EE] organza-grain px-9 pt-13 pb-20 text-center"
+      className="relative min-h-full flex flex-col justify-between overflow-hidden bg-[#F7F3EE] organza-grain pl-6 pr-11 sm:pl-8 sm:pr-12 pt-13 pb-20 text-center"
     >
       {/* Subtle Rosewater & Slate-Mist ambient organza glow */}
       <div
@@ -159,7 +159,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNextPage }) => {
           <JaaliDivider />
         </div>
 
-        <div className="mx-auto max-w-[310px] rounded-[22px] border border-[#C6A87C]/45 bg-gradient-to-b from-[#FCF9F6]/95 via-[#F7F1EB]/95 to-[#F3EBE5]/95 px-4 py-3.5 shadow-[0_12px_32px_rgba(24,28,36,0.06)]">
+        <div className="mx-auto max-w-[306px] rounded-[22px] border border-[#C6A87C]/45 bg-gradient-to-b from-[#FCF9F6]/95 via-[#F7F1EB]/95 to-[#F3EBE5]/95 px-4 py-3.5 shadow-[0_12px_32px_rgba(24,28,36,0.06)]">
           {/* Groom */}
           <div>
             <h1 className="font-display text-[36px] sm:text-[40px] font-semibold tracking-tight text-[#0F131B] leading-none">
@@ -193,7 +193,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNextPage }) => {
         </div>
       </motion.div>
 
-      {/* Bottom Countdown & Next Page Prompt */}
+      {/* Bottom Countdown & Vertical Next Page Prompt */}
       <motion.div {...stagger(0.35)} className="relative z-10 space-y-2">
         {(countdown.phase === "upcoming" || countdown.phase === "nikah-day") && (
           <div className="mx-auto grid max-w-[280px] grid-cols-4 gap-1.5">
@@ -224,7 +224,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNextPage }) => {
           className="inline-flex items-center gap-2 rounded-full border border-[#2F518F]/40 bg-[#0F131B] px-5 py-2 text-[11.5px] font-medium text-[#E2CCA5] shadow-md hover:bg-[#2F518F] hover:text-[#FAF7F4] transition-colors"
         >
           <span>Save the Dates &amp; Explore Events</span>
-          <ArrowRight className="w-3.5 h-3.5" />
+          <ArrowDown className="w-3.5 h-3.5" />
         </button>
       </motion.div>
     </section>

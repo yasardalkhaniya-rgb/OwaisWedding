@@ -1,8 +1,8 @@
 import React from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Heart, Phone, RotateCcw } from "lucide-react";
+import { Phone, RotateCcw } from "lucide-react";
 import { weddingConfig } from "../data/weddingConfig";
-import { isPlaceholderPhone, sanitizeDialNumber } from "../utils/calendar";
+import { isPlaceholderPhone, sanitizeDialNumber } from "../utils/contacts";
 import {
   BotanicalZariSprig,
   JaaliDivider,
@@ -10,12 +10,10 @@ import {
 } from "./ornaments/IslamicOrnaments";
 
 interface ClosingSectionProps {
-  onOpenRsvp: () => void;
   onReplayGate: () => void;
 }
 
 export const ClosingSection: React.FC<ClosingSectionProps> = ({
-  onOpenRsvp,
   onReplayGate,
 }) => {
   const shouldReduceMotion = useReducedMotion();
@@ -26,7 +24,7 @@ export const ClosingSection: React.FC<ClosingSectionProps> = ({
   return (
     <section
       aria-label="Closing Dua and Family Hospitality"
-      className="relative min-h-full flex flex-col justify-between overflow-hidden bg-[#F7F3EE] organza-grain px-9 pt-13 pb-21 text-center text-[#1A2130]"
+      className="relative min-h-full flex flex-col justify-between overflow-hidden bg-[#F7F3EE] organza-grain pl-6 pr-11 sm:pl-8 sm:pr-12 pt-13 pb-21 text-center text-[#1A2130]"
     >
       {/* Ambient limestone & rosewater radial tint */}
       <div
@@ -62,7 +60,7 @@ export const ClosingSection: React.FC<ClosingSectionProps> = ({
         </span>
       </div>
 
-      {/* Center Quranic Dua (Surah Al-Furqan 25:74 — distinct from Bride's page) */}
+      {/* Center Quranic Dua (Surah Al-Furqan 25:74) */}
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -138,24 +136,15 @@ export const ClosingSection: React.FC<ClosingSectionProps> = ({
         )}
       </motion.div>
 
-      {/* Bottom Action & Replay Strip */}
+      {/* Bottom Contact & Replay Strip */}
       <div className="relative z-10 flex flex-col items-center gap-2.5">
-        <button
-          type="button"
-          onClick={onOpenRsvp}
-          className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#0F131B] via-[#1C273D] to-[#2F518F] px-6 py-2.5 text-xs font-semibold tracking-wide text-[#FAF7F4] shadow-[0_10px_25px_rgba(15,19,27,0.25)] hover:brightness-110 transition-all"
-        >
-          <Heart className="w-3.5 h-3.5 text-[#E2CCA5]" />
-          <span>RSVP &amp; Send Your Duas</span>
-        </button>
-
         {realContacts.length > 0 && (
           <div className="flex flex-wrap items-center justify-center gap-1.5">
             {realContacts.map((c, idx) => (
               <a
                 key={idx}
                 href={`tel:${sanitizeDialNumber(c.phone)}`}
-                className="inline-flex items-center gap-1 rounded-full border border-[#C6A87C]/45 bg-[#FCF9F6] px-2.5 py-1 text-[10.5px] font-medium text-[#1A2130] hover:border-[#2F518F]"
+                className="inline-flex items-center gap-1 rounded-full border border-[#C6A87C]/45 bg-[#FCF9F6] px-3 py-1.5 text-[11px] font-medium text-[#1A2130] hover:border-[#2F518F]"
               >
                 <Phone className="w-3 h-3 text-[#2F518F]" />
                 <span>{c.name}</span>
@@ -167,9 +156,9 @@ export const ClosingSection: React.FC<ClosingSectionProps> = ({
         <button
           type="button"
           onClick={onReplayGate}
-          className="inline-flex items-center gap-1.5 text-[11px] text-[#5E7080] hover:text-[#0F131B] transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[#C6A87C]/45 bg-[#0F131B] px-5 py-2 text-[11.5px] font-medium text-[#E2CCA5] shadow-md hover:bg-[#2F518F] hover:text-[#FAF7F4] transition-colors"
         >
-          <RotateCcw className="w-3 h-3" />
+          <RotateCcw className="w-3.5 h-3.5" />
           <span>Replay Opening Cover</span>
         </button>
       </div>

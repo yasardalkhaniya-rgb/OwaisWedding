@@ -1,8 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { CalendarPlus, ExternalLink, Heart, MailOpen, MapPin, Sparkles } from "lucide-react";
+import { Heart, MapPin, Sparkles } from "lucide-react";
 import { weddingConfig, type WeddingEvent } from "../data/weddingConfig";
-import { buildGoogleCalendarUrl, downloadIcsFile } from "../utils/calendar";
 import { BotanicalZariSprig } from "./ornaments/IslamicOrnaments";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -10,13 +9,11 @@ const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 interface SaveTheDateCalendarProps {
   onOpenEvents: (initialIndex?: 0 | 1) => void;
   onOpenLocation: (eventId: "nikah" | "walima") => void;
-  onOpenRsvp: () => void;
 }
 
 export const SaveTheDateCalendar: React.FC<SaveTheDateCalendarProps> = ({
   onOpenEvents,
   onOpenLocation,
-  onOpenRsvp,
 }) => {
   const [selectedEventId, setSelectedEventId] = useState<"nikah" | "walima">("nikah");
   const shouldReduceMotion = useReducedMotion();
@@ -36,7 +33,7 @@ export const SaveTheDateCalendar: React.FC<SaveTheDateCalendarProps> = ({
   return (
     <section
       aria-label="Save the Date January 2027 and Interactive Action Hub"
-      className="relative min-h-full flex flex-col justify-between overflow-hidden bg-[#0F131B] silk-grain px-9 pt-13 pb-21 text-[#FAF7F4]"
+      className="relative min-h-full flex flex-col justify-between overflow-hidden bg-[#0F131B] silk-grain pl-6 pr-11 sm:pl-8 sm:pr-12 pt-13 pb-21 text-[#FAF7F4]"
     >
       {/* Ambient sapphire & rosewater glow */}
       <div
@@ -141,43 +138,19 @@ export const SaveTheDateCalendar: React.FC<SaveTheDateCalendarProps> = ({
           })}
         </div>
 
-        {/* Active Day Details & Calendar Actions */}
-        <div className="mt-3 rounded-xl border border-[#CBD2DC]/15 bg-[#0D121B]/90 px-3 py-2.5 space-y-2">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-[10px] font-engraved tracking-[0.16em] uppercase text-[#E2CCA5]">
-                {activeEvent.label} · {activeEvent.calendarDay} Jan 2027
-              </p>
-              <p className="text-xs font-semibold text-[#FAF7F4]">{activeEvent.timeDisplay}</p>
-              <p className="text-[11px] text-[#A6B9C8]">{activeEvent.venueName}</p>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-1">
-              <button
-                type="button"
-                onClick={() => downloadIcsFile(activeEvent)}
-                aria-label={`Download ICS calendar for ${activeEvent.label}`}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#C6A87C]/45 bg-[#C6A87C]/15 px-2 py-1 text-[10px] font-medium text-[#E2CCA5] hover:bg-[#C6A87C]/25 transition-colors"
-              >
-                <CalendarPlus className="w-3 h-3" />
-                <span>.ICS</span>
-              </button>
-              <a
-                href={buildGoogleCalendarUrl(activeEvent)}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Add ${activeEvent.label} to Google Calendar`}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#CBD2DC]/25 bg-[#1D2537] px-2 py-1 text-[10px] font-medium text-[#FAF7F4] hover:border-[#4B74C2] transition-colors"
-              >
-                <span>Cal</span>
-                <ExternalLink className="w-2.5 h-2.5 text-[#A6B9C8]" />
-              </a>
-            </div>
-          </div>
+        {/* Active Day Details Preview */}
+        <div className="mt-3 rounded-xl border border-[#CBD2DC]/15 bg-[#0D121B]/90 px-3.5 py-2.5 text-center">
+          <p className="text-[10px] font-engraved tracking-[0.18em] uppercase text-[#E2CCA5]">
+            {activeEvent.label} · {activeEvent.calendarDay} Jan 2027
+          </p>
+          <p className="mt-0.5 text-xs font-semibold text-[#FAF7F4]">{activeEvent.timeDisplay}</p>
+          <p className="text-[11px] text-[#A6B9C8]">
+            {activeEvent.venueName} · {activeEvent.venueShortLocation}
+          </p>
         </div>
       </motion.div>
 
-      {/* Sunnah Nikah Dua (Distinct from Bride's copy) */}
+      {/* Sunnah Nikah Dua */}
       <div className="relative z-10 text-center my-1.5">
         <p dir="rtl" className="font-arabic text-base text-[#E2CCA5]">
           {weddingConfig.verses.sunnahDuaArabic}
@@ -187,9 +160,9 @@ export const SaveTheDateCalendar: React.FC<SaveTheDateCalendarProps> = ({
         </p>
       </div>
 
-      {/* 3 Interactive Circular Medallion Tabs (Events · Location · RSVP) */}
+      {/* 2 Interactive Circular Medallion Tabs (Events & Location) */}
       <div className="relative z-10">
-        <div className="grid grid-cols-3 gap-3 max-w-[310px] mx-auto">
+        <div className="grid grid-cols-2 gap-6 max-w-[220px] mx-auto">
           {[
             {
               id: "events",
@@ -206,14 +179,6 @@ export const SaveTheDateCalendar: React.FC<SaveTheDateCalendarProps> = ({
               icon: MapPin,
               accent: "from-[#3B63B0] via-[#2F518F] to-[#1D3566] text-[#FAF7F4]",
               onClick: () => onOpenLocation(selectedEventId),
-            },
-            {
-              id: "rsvp",
-              label: "RSVP",
-              sub: "Reply",
-              icon: MailOpen,
-              accent: "from-[#222B3E] via-[#171E2E] to-[#101521] text-[#E2CCA5]",
-              onClick: onOpenRsvp,
             },
           ].map((tab) => {
             const Icon = tab.icon;
