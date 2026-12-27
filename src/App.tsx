@@ -21,7 +21,7 @@ import { ambientAudio } from "./utils/ambientAudio";
 import { weddingConfig } from "./data/weddingConfig";
 
 const TOTAL_PAGES = 4;
-const PAGE_LABELS = ["Invite", "Dates", "Location", "Duas"];
+const PAGE_LABELS = ["Invite", "Dates", "Venue", "Duas"];
 
 export const App: React.FC = () => {
   const [gateOpen, setGateOpen] = useState(false);
@@ -329,7 +329,7 @@ export const App: React.FC = () => {
               {[
                 { idx: 0, label: "Invite", icon: Home },
                 { idx: 1, label: "Dates", icon: Calendar },
-                { idx: 2, label: "Location", icon: MapPin },
+                { idx: 2, label: "Venue", icon: MapPin },
                 { idx: 3, label: "Duas", icon: BookHeart },
               ].map((tab) => {
                 const Icon = tab.icon;

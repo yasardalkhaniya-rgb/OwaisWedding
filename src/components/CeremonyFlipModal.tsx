@@ -8,7 +8,7 @@ import {
   MughalScallopedArch,
 } from "./ornaments/IslamicOrnaments";
 import nikahSigningImg from "../assets/nikah-signing.jpg";
-import mughalCourtyardImg from "../assets/mughal-courtyard.jpg";
+import walimaCoupleImg from "../assets/walima-couple.jpg";
 
 interface CeremonyFlipModalProps {
   isOpen: boolean;
@@ -119,7 +119,7 @@ export const CeremonyFlipModal: React.FC<CeremonyFlipModalProps> = ({
                     ? { duration: 0.05 }
                     : { type: "spring", stiffness: 170, damping: 21, mass: 0.88 }
                 }
-                className="preserve-3d relative min-h-[420px] w-full"
+                className="preserve-3d relative min-h-[435px] w-full"
               >
                 {/* FRONT FACE (With Bespoke Nikah / Mughal Courtyard Artwork!) */}
                 <div
@@ -173,16 +173,18 @@ export const CeremonyFlipModal: React.FC<CeremonyFlipModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Bespoke Nikah / Courtyard Artwork Framed Inside Card */}
+                  {/* Bespoke Nikah / Walima Couple Artwork Framed Inside Card */}
                   <div className="pointer-events-none relative z-10 my-1 overflow-hidden rounded-[18px] border border-[#C6A87C]/50 shadow-md">
                     <img
-                      src={isNikah ? nikahSigningImg : mughalCourtyardImg}
+                      src={isNikah ? nikahSigningImg : walimaCoupleImg}
                       alt={
                         isNikah
                           ? "Sacred Nikah Nama signing hands in Owais and Fatima attire"
-                          : "Illuminated Mughal courtyard under crescent twilight sky"
+                          : "Owais and Fatima standing together in Walima attire under Mughal arches"
                       }
-                      className="h-36 w-full object-cover"
+                      className={`w-full object-cover ${
+                        isNikah ? "h-36 object-center" : "h-42 object-[50%_38%]"
+                      }`}
                     />
                   </div>
 
@@ -323,7 +325,7 @@ export const CeremonyFlipModal: React.FC<CeremonyFlipModalProps> = ({
                       }`}
                     >
                       <MapPin className="w-3.5 h-3.5" />
-                      <span>Open Location &amp; Map</span>
+                      <span>Open Venue &amp; Map</span>
                     </button>
 
                     <p className="pointer-events-none flex items-center justify-center gap-1.5 font-engraved text-[9.5px] tracking-[0.22em] uppercase opacity-75">
