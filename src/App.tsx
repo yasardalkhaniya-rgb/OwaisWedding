@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   BookHeart,
-  Calendar,
   ChevronDown,
   ChevronUp,
   Home,
@@ -13,38 +12,27 @@ import {
 } from "lucide-react";
 import { InvitationGate } from "./components/InvitationGate";
 import { HeroSection } from "./components/HeroSection";
-import { SaveTheDateCalendar } from "./components/SaveTheDateCalendar";
+import { NikahRevealSection } from "./components/NikahRevealSection";
+import { VenueSection } from "./components/VenueSection";
 import { ClosingSection } from "./components/ClosingSection";
-import { EventsCarouselModal } from "./components/EventsCarouselModal";
-import { LocationModal } from "./components/LocationModal";
 import { AmbientParticles } from "./components/ornaments/AmbientParticles";
 import { ambientAudio } from "./utils/ambientAudio";
 import { weddingConfig } from "./data/weddingConfig";
 
-const TOTAL_PAGES = 3;
-const PAGE_LABELS = ["Invite", "Dates", "Duas"];
+const TOTAL_PAGES = 4;
+const PAGE_LABELS = ["Invite", "Nikah", "Location", "Duas"];
 
 export const App: React.FC = () => {
   const [gateOpen, setGateOpen] = useState(false);
   const [audioEnabled, setAudioEnabled] = useState(false);
   const [activePage, setActivePage] = useState<number>(0);
   const [direction, setDirection] = useState<number>(1);
-  const [eventsModal, setEventsModal] = useState<{
-    isOpen: boolean;
-    initialIndex: 0 | 1;
-  }>({ isOpen: false, initialIndex: 0 });
-  const [locationModal, setLocationModal] = useState<{
-    isOpen: boolean;
-    eventId: "nikah" | "walima";
-  }>({ isOpen: false, eventId: "nikah" });
 
   const shouldReduceMotion = useReducedMotion();
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
   const lastWheelNavRef = useRef<number>(0);
   const pageContainerRef = useRef<HTMLDivElement | null>(null);
-
-  const anyModalOpen = eventsModal.isOpen || locationModal.isOpen;
 
   const goToPage = (nextPage: number) => {
     const clamped = Math.max(0, Math.min(TOTAL_PAGES - 1, nextPage));
@@ -53,7 +41,7 @@ export const App: React.FC = () => {
     setActivePage(clamped);
   };
 
-  // Pause gentle ambient soundscape if guest leaves tab/app, resume only if enabled
+  // Pause Arabic wedding soundscape if guest leaves tab/app, resume only if enabled
   useEffect(() => {
     const handleVisibility = () => {
       if (document.hidden && ambientAudio.isPlaying()) {
@@ -69,9 +57,9 @@ export const App: React.FC = () => {
     };
   }, [audioEnabled, gateOpen]);
 
-  // Keyboard vertical navigation between pages when no modal is open
+  // Keyboard vertical navigation
   useEffect(() => {
-    if (!gateOpen || anyModalOpen) return;
+    if (!gateOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "ArrowDown" || e.key === "PageDown") {
         e.preventDefault();
@@ -86,16 +74,13 @@ export const App: React.FC = () => {
     return () => window.removeEventListener("keydown", onKeyDown);
   });
 
-  const handleEnterInvitation = async (withAudio: boolean) => {
+  const handleEnterInvitation = async () => {
     setGateOpen(true);
     setActivePage(0);
     setDirection(1);
-    if (withAudio) {
+    if (!audioEnabled) {
       const started = await ambientAudio.start();
       setAudioEnabled(started);
-    } else {
-      ambientAudio.stop();
-      setAudioEnabled(false);
     }
   };
 
@@ -117,7 +102,7 @@ export const App: React.FC = () => {
   };
 
   const handleWheelNavigation = (e: React.WheelEvent<HTMLElement>) => {
-    if (!gateOpen || anyModalOpen) return;
+    if (!gateOpen) return;
     if (Math.abs(e.deltaY) < 28) return;
 
     const el = pageContainerRef.current;
@@ -150,30 +135,35 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="relative flex h-dvh w-full items-center justify-center overflow-hidden bg-[#0B0E14] sm:p-4">
-      {/* Desktop atmospheric sapphire & rosewater surround */}
+    <div className="relative flex h-dvh w-full items-center justify-center overflow-hidden bg-[#060B14] sm:p-4">
+      {/* Desktop atmospheric moonlit sapphire surround */}
       <div
         className="pointer-events-none fixed inset-0 hidden sm:block"
         style={{
           background:
-            "radial-gradient(circle at 20% 25%, rgba(47, 81, 143, 0.25) 0%, transparent 45%), radial-gradient(circle at 80% 75%, rgba(217, 188, 180, 0.16) 0%, transparent 48%)",
+            "radial-gradient(circle at 20% 25%, rgba(47, 81, 143, 0.28) 0%, transparent 45%), radial-gradient(circle at 80% 75%, rgba(226, 204, 165, 0.14) 0%, transparent 48%)",
         }}
       />
 
-      {/* Cinematic Entry Gate */}
-      <InvitationGate isOpen={gateOpen} onEnter={handleEnterInvitation} />
+      {/* Cinematic Ribbon & Moon Seal Cover */}
+      <InvitationGate
+        isOpen={gateOpen}
+        audioEnabled={audioEnabled}
+        onToggleAudio={handleToggleAudio}
+        onEnter={handleEnterInvitation}
+      />
 
       {/* Centered Full-Viewport Vertically Paged Luxury Folio */}
       <main
-        className="relative h-full sm:h-[min(860px,calc(100dvh-32px))] w-full max-w-[460px] overflow-hidden bg-[#F7F3EE] sm:rounded-[34px] sm:border sm:border-[#C6A87C]/40 sm:shadow-[0_32px_90px_rgba(0,0,0,0.7)]"
+        className="relative h-full sm:h-[min(860px,calc(100dvh-32px))] w-full max-w-[460px] overflow-hidden bg-[#0C182D] sm:rounded-[34px] sm:border sm:border-[#C6A87C]/40 sm:shadow-[0_32px_90px_rgba(0,0,0,0.75)]"
         onWheel={handleWheelNavigation}
         onTouchStart={(e) => {
-          if (!gateOpen || anyModalOpen) return;
+          if (!gateOpen) return;
           touchStartX.current = e.touches[0].clientX;
           touchStartY.current = e.touches[0].clientY;
         }}
         onTouchEnd={(e) => {
-          if (!gateOpen || anyModalOpen || touchStartX.current === null || touchStartY.current === null) {
+          if (!gateOpen || touchStartX.current === null || touchStartY.current === null) {
             return;
           }
           const dx = e.changedTouches[0].clientX - touchStartX.current;
@@ -181,7 +171,6 @@ export const App: React.FC = () => {
           touchStartX.current = null;
           touchStartY.current = null;
 
-          // Clear vertical swipe navigates vertically between pages
           if (Math.abs(dy) > 48 && Math.abs(dy) > Math.abs(dx) * 1.15) {
             const el = pageContainerRef.current;
             if (el && el.scrollHeight > el.clientHeight + 2) {
@@ -194,15 +183,13 @@ export const App: React.FC = () => {
           }
         }}
       >
-        {/* Ambient drifting sapphire sequins & champagne flecks */}
-        {gateOpen && (
-          <AmbientParticles variant={activePage === 1 ? "dark" : "light"} />
-        )}
+        {/* Ambient drifting luminous pearls & champagne sparkles */}
+        {gateOpen && <AmbientParticles />}
 
         {/* Top Bar: Active Page Pill + Floating Audio Toggle */}
         {gateOpen && (
           <div className="pointer-events-none absolute top-3.5 left-0 right-0 z-30 flex items-center justify-between px-3.5">
-            <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-[#C6A87C]/40 bg-[#0F131B]/85 backdrop-blur-md px-3 py-1.5 shadow-sm">
+            <div className="pointer-events-auto inline-flex items-center gap-2 rounded-full border border-[#C6A87C]/45 bg-[#08101E]/85 backdrop-blur-md px-3 py-1.5 shadow-sm">
               <span className="font-engraved text-[9.5px] tracking-[0.18em] uppercase text-[#E2CCA5]">
                 {activePage + 1} / {TOTAL_PAGES}
               </span>
@@ -215,13 +202,13 @@ export const App: React.FC = () => {
             <button
               type="button"
               onClick={handleToggleAudio}
-              aria-label={audioEnabled ? "Mute ambient soundscape" : "Play ambient soundscape"}
-              className="pointer-events-auto inline-flex h-8 items-center gap-1.5 rounded-full border border-[#C6A87C]/45 bg-[#0F131B]/88 backdrop-blur-md px-3 text-[11px] font-medium text-[#E2CCA5] shadow-md hover:bg-[#171E2E] transition-colors"
+              aria-label={audioEnabled ? "Mute Arabic wedding sound" : "Play Arabic wedding sound"}
+              className="pointer-events-auto inline-flex h-9 items-center gap-1.5 rounded-full border border-[#C6A87C]/50 bg-[#172B4D]/88 backdrop-blur-md px-3 text-[11px] font-medium text-[#E2CCA5] shadow-md hover:bg-[#1F3864] transition-colors"
             >
               {audioEnabled ? (
                 <>
                   <Volume2 className="w-3.5 h-3.5 animate-pulse" />
-                  <span>Audio On</span>
+                  <span>Sound On</span>
                 </>
               ) : (
                 <>
@@ -233,11 +220,11 @@ export const App: React.FC = () => {
           </div>
         )}
 
-        {/* Right-Edge Vertical Navigation Rail (Up / Page Dots / Down) */}
+        {/* Right-Edge Vertical Navigation Rail */}
         {gateOpen && (
           <aside
             aria-label="Vertical Page Navigation Rail"
-            className="absolute right-2 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-2 rounded-full border border-[#C6A87C]/40 bg-[#0F131B]/85 backdrop-blur-md py-2 px-1 shadow-lg"
+            className="absolute right-2 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-2 rounded-full border border-[#C6A87C]/40 bg-[#08101E]/85 backdrop-blur-md py-2 px-1 shadow-lg"
           >
             <button
               type="button"
@@ -247,7 +234,7 @@ export const App: React.FC = () => {
               className={`flex h-6 w-6 items-center justify-center rounded-full text-[#E2CCA5] transition-all ${
                 activePage === 0
                   ? "opacity-25 cursor-not-allowed"
-                  : "hover:bg-[#1D2537] hover:scale-105"
+                  : "hover:bg-[#1D2F50] hover:scale-105"
               }`}
             >
               <ChevronUp className="w-3.5 h-3.5" />
@@ -278,7 +265,7 @@ export const App: React.FC = () => {
               className={`flex h-6 w-6 items-center justify-center rounded-full text-[#E2CCA5] transition-all ${
                 activePage === TOTAL_PAGES - 1
                   ? "opacity-25 cursor-not-allowed"
-                  : "hover:bg-[#1D2537] hover:scale-105"
+                  : "hover:bg-[#1D2F50] hover:scale-105"
               }`}
             >
               <ChevronDown className="w-3.5 h-3.5" />
@@ -286,7 +273,7 @@ export const App: React.FC = () => {
           </aside>
         )}
 
-        {/* Vertically Animated Stage */}
+        {/* Vertically Animated 4-Page Stage */}
         <div className="relative h-full w-full">
           <AnimatePresence mode="wait" custom={direction}>
             <motion.div
@@ -301,103 +288,49 @@ export const App: React.FC = () => {
               className="h-full w-full overflow-y-auto no-scrollbar"
             >
               {activePage === 0 && <HeroSection onNextPage={() => goToPage(1)} />}
-              {activePage === 1 && (
-                <SaveTheDateCalendar
-                  onOpenEvents={(initialIndex = 0) =>
-                    setEventsModal({ isOpen: true, initialIndex })
-                  }
-                  onOpenLocation={(eventId) => setLocationModal({ isOpen: true, eventId })}
-                />
-              )}
-              {activePage === 2 && <ClosingSection onReplayGate={handleReplayGate} />}
+              {activePage === 1 && <NikahRevealSection />}
+              {activePage === 2 && <VenueSection />}
+              {activePage === 3 && <ClosingSection onReplayGate={handleReplayGate} />}
             </motion.div>
           </AnimatePresence>
         </div>
 
-        {/* Bottom 5-Tab Quick-Access Bar (Zero RSVP) */}
+        {/* Bottom 4-Tab Easy-Access Vertical Page Bar (No Events Tab, No RSVP) */}
         {gateOpen && (
           <nav
-            aria-label="Invitation Page and Action Tabs"
-            className="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-24px)] max-w-[432px] rounded-full border border-[#C6A87C]/45 bg-[#0F131B]/92 backdrop-blur-md px-1.5 py-1.5 shadow-[0_14px_36px_rgba(0,0,0,0.55)]"
+            aria-label="Invitation Pages Navigation"
+            className="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-24px)] max-w-[420px] rounded-full border border-[#C6A87C]/45 bg-[#08101E]/92 backdrop-blur-md px-1.5 py-1.5 shadow-[0_14px_36px_rgba(0,0,0,0.55)]"
           >
-            <div className="grid grid-cols-5 gap-0.5 text-[10.5px] font-medium text-[#CBD2DC]">
-              <button
-                type="button"
-                onClick={() => goToPage(0)}
-                aria-current={activePage === 0 ? "page" : undefined}
-                className={`flex flex-col items-center justify-center gap-0.5 rounded-full py-1.5 transition-colors ${
-                  activePage === 0
-                    ? "bg-[#E2CCA5]/18 text-[#E2CCA5]"
-                    : "hover:bg-[#1D2536] hover:text-[#FAF7F4]"
-                }`}
-              >
-                <Home className="w-3.5 h-3.5" />
-                <span>Invite</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => goToPage(1)}
-                aria-current={activePage === 1 ? "page" : undefined}
-                className={`flex flex-col items-center justify-center gap-0.5 rounded-full py-1.5 transition-colors ${
-                  activePage === 1
-                    ? "bg-[#E2CCA5]/18 text-[#E2CCA5]"
-                    : "hover:bg-[#1D2536] hover:text-[#FAF7F4]"
-                }`}
-              >
-                <Calendar className="w-3.5 h-3.5" />
-                <span>Dates</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => goToPage(2)}
-                aria-current={activePage === 2 ? "page" : undefined}
-                className={`flex flex-col items-center justify-center gap-0.5 rounded-full py-1.5 transition-colors ${
-                  activePage === 2
-                    ? "bg-[#E2CCA5]/18 text-[#E2CCA5]"
-                    : "hover:bg-[#1D2536] hover:text-[#FAF7F4]"
-                }`}
-              >
-                <BookHeart className="w-3.5 h-3.5" />
-                <span>Duas</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setEventsModal({ isOpen: true, initialIndex: 0 })}
-                className="flex flex-col items-center justify-center gap-0.5 rounded-full py-1.5 hover:bg-[#1D2536] hover:text-[#E2CCA5] transition-colors"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Events</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setLocationModal({ isOpen: true, eventId: "nikah" })}
-                className="flex flex-col items-center justify-center gap-0.5 rounded-full bg-gradient-to-r from-[#2F518F] to-[#1D3566] py-1.5 text-[#FAF7F4] shadow-sm hover:brightness-110 transition-all"
-              >
-                <MapPin className="w-3.5 h-3.5 text-[#E2CCA5]" />
-                <span>Location</span>
-              </button>
+            <div className="grid grid-cols-4 gap-1 text-[10.5px] font-medium text-[#CBD2DC]">
+              {[
+                { idx: 0, label: "Invite", icon: Home },
+                { idx: 1, label: "Nikah", icon: Sparkles },
+                { idx: 2, label: "Location", icon: MapPin },
+                { idx: 3, label: "Duas", icon: BookHeart },
+              ].map((tab) => {
+                const Icon = tab.icon;
+                const active = activePage === tab.idx;
+                return (
+                  <button
+                    key={tab.label}
+                    type="button"
+                    onClick={() => goToPage(tab.idx)}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex flex-col items-center justify-center gap-0.5 rounded-full py-1.5 transition-all ${
+                      active
+                        ? "bg-gradient-to-r from-[#2F518F] to-[#1D3566] text-[#FAF7F4] shadow-sm"
+                        : "hover:bg-[#14233E] hover:text-[#E2CCA5]"
+                    }`}
+                  >
+                    <Icon className={`w-3.5 h-3.5 ${active ? "text-[#E2CCA5]" : ""}`} />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </nav>
         )}
       </main>
-
-      {/* Interactive Modals */}
-      <EventsCarouselModal
-        isOpen={eventsModal.isOpen}
-        initialIndex={eventsModal.initialIndex}
-        onClose={() => setEventsModal((prev) => ({ ...prev, isOpen: false }))}
-        onOpenLocation={(eventId) => setLocationModal({ isOpen: true, eventId })}
-      />
-
-      <LocationModal
-        isOpen={locationModal.isOpen}
-        initialEventId={locationModal.eventId}
-        onClose={() => setLocationModal((prev) => ({ ...prev, isOpen: false }))}
-      />
 
       <span className="sr-only">
         {weddingConfig.couple.groomFirstName} and {weddingConfig.couple.brideFirstName} — Nikah and

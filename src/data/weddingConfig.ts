@@ -36,31 +36,31 @@ export const weddingConfig = {
   verses: {
     bismillahArabic: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
     bismillahTranslation: "In the Name of Allah, the Most Compassionate, the Most Merciful",
-    // Distinct Groom-side Islamic openings inspired by Shaista weds Fayaz
+    graceSalutation:
+      "By the grace of Allah (SWT) and the blessings of His Beloved Rasool ﷺ",
     openingBlessing:
       "May Allah guide this marriage and shower His endless blessings upon the couple with happiness, love, long life, prosperity & barakah. Ameen.",
     hostSalutation:
-      "With the blessings of Allah (SWT), the Petiwala Family requests the honour of your presence and duas on the auspicious occasion of the Nikah & Dawat-e-Walima of our beloved son",
+      "Mushtaq Petiwala & Nazma Petiwala request the honour of your gracious presence & duas at the Nikah & Dawat-e-Walima of their beloved son",
     sunnahDuaArabic: "بَارَكَ اللَّهُ لَكَ، وَبَارَكَ عَلَيْكَ، وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ",
     sunnahDuaTranslation:
       "May Allah bless you, shower His blessings upon you, and unite you both in goodness.",
     sunnahDuaRef: "Prophetic Nikah Dua · Sunan Abi Dawud",
-    // Distinct Quranic Dua for Page 3 (Surah Al-Furqan 25:74) + Ar-Rum 30:21 preserved
+    openingAyahArabic: "وَخَلَقْنَاكُمْ أَزْوَاجًا",
+    openingAyah: "And We created you in pairs.",
+    openingAyahRef: "Surah An-Naba (78:8)",
     rabbanaDuaArabic:
       "رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا",
     rabbanaDuaTranslation:
       "Our Lord, grant us from among our spouses and offspring comfort to our eyes, and make us a model for the righteous.",
     rabbanaDuaRef: "Surah Al-Furqan (25:74)",
-    openingAyah: "And We created you in pairs.",
-    openingAyahRef: "Surah An-Naba (78:8)",
-    wisdomQuote: "What Allah has written in His wisdom, He brings together in His perfect time.",
     closingAyahArabic:
       "وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً",
     closingAyahTranslation:
       "And among His signs is that He created for you spouses from among yourselves, that you may find tranquility in them, and He placed between you love and mercy.",
     closingAyahRef: "Surah Ar-Rum (30:21)",
     closingBlessing:
-      "Your gracious presence and heartfelt duas are the greatest gift we could ask for as we celebrate this sacred union. Kindly honour us by joining the Nikah & Dawat-e-Walima.",
+      "We look forward to celebrating this blessed milestone surrounded by your love and duas. Kindly honour us with your presence at the Nikah & Dawat-e-Walima.",
     closingSignoff: "JazakAllahu Khairan",
   },
   events: {

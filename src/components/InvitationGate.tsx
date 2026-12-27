@@ -6,16 +6,22 @@ import {
   BandhgalaClaspSeal,
   BotanicalZariSprig,
   MughalKhatamRosette,
-  MughalScallopedArch,
 } from "./ornaments/IslamicOrnaments";
 import { AmbientParticles } from "./ornaments/AmbientParticles";
 
 interface InvitationGateProps {
   isOpen: boolean;
-  onEnter: (withAudio: boolean) => void;
+  audioEnabled: boolean;
+  onToggleAudio: () => void;
+  onEnter: () => void;
 }
 
-export const InvitationGate: React.FC<InvitationGateProps> = ({ isOpen, onEnter }) => {
+export const InvitationGate: React.FC<InvitationGateProps> = ({
+  isOpen,
+  audioEnabled,
+  onToggleAudio,
+  onEnter,
+}) => {
   const [isOpening, setIsOpening] = useState(false);
   const shouldReduceMotion = useReducedMotion();
 
@@ -25,12 +31,12 @@ export const InvitationGate: React.FC<InvitationGateProps> = ({ isOpen, onEnter 
     }
   }, [isOpen]);
 
-  const handleOpen = (withAudio: boolean) => {
+  const handleOpen = () => {
     if (isOpening) return;
     setIsOpening(true);
     window.setTimeout(() => {
-      onEnter(withAudio);
-    }, shouldReduceMotion ? 100 : 980);
+      onEnter();
+    }, shouldReduceMotion ? 100 : 950);
   };
 
   return (
@@ -39,137 +45,176 @@ export const InvitationGate: React.FC<InvitationGateProps> = ({ isOpen, onEnter 
         <motion.div
           key="invitation-gate"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } }}
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#0B0E14]"
+          exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#08101E]"
           role="dialog"
           aria-modal="true"
           aria-label="Wedding Invitation Cover"
         >
-          <AmbientParticles variant="dark" />
+          <AmbientParticles />
 
-          {/* Left & Right Obsidian-Silk Parting Doors */}
-          <motion.div
-            animate={isOpening ? { x: "-104%" } : { x: "0%" }}
-            transition={{ duration: shouldReduceMotion ? 0.1 : 1.0, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-y-0 left-0 w-1/2 bg-[#0F131B] silk-grain border-r border-[#C6A87C]/30 shadow-[12px_0_40px_rgba(0,0,0,0.65)] overflow-hidden"
-          >
-            <div className="absolute -left-16 -top-10 opacity-40 pointer-events-none">
-              <BotanicalZariSprig className="w-56 h-56" variant="groom" />
-            </div>
-            <div className="absolute -left-12 -bottom-10 opacity-35 pointer-events-none rotate-180">
-              <BotanicalZariSprig className="w-52 h-52" variant="groom" flip />
-            </div>
-          </motion.div>
-
-          <motion.div
-            animate={isOpening ? { x: "104%" } : { x: "0%" }}
-            transition={{ duration: shouldReduceMotion ? 0.1 : 1.0, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-y-0 right-0 w-1/2 bg-[#0F131B] silk-grain border-l border-[#C6A87C]/30 shadow-[-12px_0_40px_rgba(0,0,0,0.65)] overflow-hidden"
-          >
-            <div className="absolute -right-16 -top-10 opacity-40 pointer-events-none">
-              <BotanicalZariSprig className="w-56 h-56" variant="groom" flip />
-            </div>
-            <div className="absolute -right-12 -bottom-10 opacity-35 pointer-events-none rotate-180">
-              <BotanicalZariSprig className="w-52 h-52" variant="bride" />
-            </div>
-          </motion.div>
-
-          {/* Portal Light Bloom when doors un-clasp */}
-          <motion.div
-            animate={
-              isOpening
-                ? { opacity: [0.4, 0.95, 0], scale: [1, 1.8, 2.3] }
-                : { opacity: 0.55, scale: 1 }
-            }
-            transition={{ duration: 0.95, ease: "easeOut" }}
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(circle at 50% 45%, rgba(75, 116, 194, 0.32) 0%, rgba(226, 204, 165, 0.16) 28%, rgba(11, 14, 20, 0) 64%)",
-            }}
-          />
-
-          {/* Center Medallion Gate Content */}
-          <motion.div
-            animate={
-              isOpening
-                ? { opacity: 0, scale: 1.06, y: -10 }
-                : { opacity: 1, scale: 1, y: 0 }
-            }
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 w-full max-w-[400px] mx-4 px-6 py-8 rounded-[28px] border border-[#C6A87C]/35 bg-[#121722]/92 backdrop-blur-md shadow-[0_30px_80px_rgba(0,0,0,0.75)] text-center"
-          >
-            <div className="pointer-events-none absolute inset-2.5 rounded-[20px] border border-[#CBD2DC]/15" />
-
-            {/* Rotating Khatam Rosette Backdrop */}
-            <motion.div
-              animate={shouldReduceMotion ? undefined : { rotate: 360 }}
-              transition={{ duration: 90, repeat: Infinity, ease: "linear" }}
-              className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-22"
+          {/* Centered Mobile-Proportioned Ribbon Envelope Cover */}
+          <div className="relative h-full w-full max-w-[460px] sm:h-[min(860px,calc(100dvh-32px))] sm:rounded-[34px] overflow-hidden border border-[#C6A87C]/35 bg-gradient-to-b from-[#0C182D] via-[#0B1526] to-[#08101E] shadow-[0_32px_90px_rgba(0,0,0,0.8)]">
+            {/* Top-Right Floating Audio Toggle (Always accessible on cover like reference card) */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleAudio();
+              }}
+              aria-label={audioEnabled ? "Mute Arabic wedding sound" : "Play Arabic wedding sound"}
+              className="absolute top-4 right-4 z-40 flex h-10 w-10 items-center justify-center rounded-lg border border-[#C6A87C]/50 bg-[#172B4D]/85 backdrop-blur-md text-[#E2CCA5] shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:bg-[#1F3864] transition-colors"
             >
-              <MughalKhatamRosette className="w-72 h-72" tone="silver" />
+              {audioEnabled ? (
+                <Volume2 className="w-4 h-4 animate-pulse" />
+              ) : (
+                <VolumeX className="w-4 h-4 text-[#CBD2DC]" />
+              )}
+            </button>
+
+            {/* Top V-Flap Silk Lapel with Zari Edge & Pearl Botanical Flourish */}
+            <motion.div
+              animate={
+                isOpening
+                  ? { y: "-115%", opacity: 0.2 }
+                  : { y: "0%", opacity: 1 }
+              }
+              transition={{ duration: shouldReduceMotion ? 0.1 : 0.95, ease: [0.22, 1, 0.36, 1] }}
+              className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[44%]"
+            >
+              <svg viewBox="0 0 460 360" className="h-full w-full drop-shadow-[0_14px_30px_rgba(0,0,0,0.55)]" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="vFlapGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#142646" />
+                    <stop offset="100%" stopColor="#0C172C" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M0 0 H460 V135 L230 330 L0 135 Z"
+                  fill="url(#vFlapGrad)"
+                  stroke="#E2CCA5"
+                  strokeWidth="2.5"
+                />
+                <path
+                  d="M14 0 V130 L230 315 L446 130 V0"
+                  fill="none"
+                  stroke="#CBD2DC"
+                  strokeWidth="1"
+                  strokeOpacity="0.45"
+                />
+              </svg>
+
+              {/* Botanical Foliage along V-Flap */}
+              <div className="absolute -left-5 top-8 opacity-70">
+                <BotanicalZariSprig className="w-44 h-44" variant="groom" />
+              </div>
+              <div className="absolute -right-5 top-8 opacity-70">
+                <BotanicalZariSprig className="w-44 h-44" variant="bride" flip />
+              </div>
             </motion.div>
 
-            {/* Scalloped Mughal Arch Header */}
-            <div className="relative mx-auto w-52 -mt-2 mb-2.5">
-              <MughalScallopedArch className="w-full h-10" strokeColor="#C6A87C" />
-            </div>
-
-            <p
-              dir="rtl"
-              className="relative font-arabic text-2xl sm:text-[26px] text-[#E2CCA5] tracking-wide leading-relaxed"
+            {/* Bottom Corner Pearl & Sapphire Sprays */}
+            <motion.div
+              animate={isOpening ? { y: "60%", opacity: 0 } : { y: "0%", opacity: 0.7 }}
+              transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+              className="pointer-events-none absolute -left-8 -bottom-6 z-10 rotate-12"
             >
-              {weddingConfig.verses.bismillahArabic}
-            </p>
-            <p className="relative mt-1 text-[10px] uppercase tracking-[0.24em] text-[#A6B9C8]">
-              Nikah &amp; Dawat-e-Walima
-            </p>
+              <BotanicalZariSprig className="w-44 h-44" variant="groom" />
+            </motion.div>
+            <motion.div
+              animate={isOpening ? { y: "60%", opacity: 0 } : { y: "0%", opacity: 0.7 }}
+              transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+              className="pointer-events-none absolute -right-8 -bottom-6 z-10 -rotate-12"
+            >
+              <BotanicalZariSprig className="w-44 h-44" variant="bride" flip />
+            </motion.div>
 
-            {/* Monogram Crest */}
-            <div className="relative my-5 flex flex-col items-center">
-              <span className="font-engraved text-[11px] tracking-[0.3em] text-[#CBD2DC]/85 uppercase">
-                Mushtaq &amp; Nazma Petiwala Family
-              </span>
-              <h1 className="mt-3 font-display text-4xl sm:text-5xl font-semibold tracking-wide zari-shimmer-text">
-                {weddingConfig.couple.groomFirstName}{" "}
-                <span className="font-normal italic text-[#D9BCB4]">&amp;</span>{" "}
-                {weddingConfig.couple.brideFirstName}
-              </h1>
-              <p className="mt-2 font-engraved text-[11px] tracking-[0.24em] text-[#CBD2DC]/80 uppercase">
-                10 &amp; 11 January 2027 · Mumbai
-              </p>
-            </div>
+            {/* Background Rotating Khatam Rosette */}
+            <motion.div
+              animate={shouldReduceMotion ? undefined : { rotate: 360 }}
+              transition={{ duration: 100, repeat: Infinity, ease: "linear" }}
+              className="pointer-events-none absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 opacity-20"
+            >
+              <MughalKhatamRosette className="w-80 h-80" tone="silver" />
+            </motion.div>
 
-            {/* Interactive Silver Bandhgala Clasp Trigger */}
-            <div className="relative mt-5 flex flex-col items-center gap-3">
+            {/* Center Midnight Satin Ribbon & Pearl Moon Seal Trigger */}
+            <motion.div
+              animate={
+                isOpening
+                  ? { opacity: 0, scale: 1.08, y: -24 }
+                  : { opacity: 1, scale: 1, y: 0 }
+              }
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-30 flex h-full flex-col items-center justify-center px-6 pt-16 text-center"
+            >
+              {/* Satin Bow Ribbon Graphic + Luminous Moon Pearl Brooch */}
+              <div className="relative flex flex-col items-center">
+                <svg viewBox="0 0 260 110" className="w-60 h-26 drop-shadow-[0_12px_24px_rgba(0,0,0,0.6)]" aria-hidden="true">
+                  {/* Left & Right Ribbon Tails */}
+                  <path d="M128 52 L56 105 L78 96 L88 106 L128 60 Z" fill="#182C50" stroke="#C6A87C" strokeWidth="1" />
+                  <path d="M132 52 L204 105 L182 96 L172 106 L132 60 Z" fill="#182C50" stroke="#C6A87C" strokeWidth="1" />
+                  {/* Left & Right Bow Loops */}
+                  <path
+                    d="M125 48 C90 12, 22 18, 22 48 C22 76, 86 72, 125 52 Z"
+                    fill="#1D3560"
+                    stroke="#E2CCA5"
+                    strokeWidth="1.2"
+                  />
+                  <path
+                    d="M135 48 C170 12, 238 18, 238 48 C238 76, 174 72, 135 52 Z"
+                    fill="#1D3560"
+                    stroke="#E2CCA5"
+                    strokeWidth="1.2"
+                  />
+                </svg>
+
+                {/* Luminous Full-Moon Pearl Brooch */}
+                <motion.button
+                  type="button"
+                  onClick={handleOpen}
+                  whileHover={shouldReduceMotion ? undefined : { scale: 1.06 }}
+                  whileTap={{ scale: 0.94 }}
+                  aria-label="Tap to Open Owais and Fatima Wedding Invitation"
+                  className="-mt-[82px] relative flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#E2CCA5] bg-gradient-to-br from-[#FFFDF9] via-[#F2E9DB] to-[#D8C5A8] shadow-[0_0_32px_rgba(226,204,165,0.55)] cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-[#E2CCA5]/60"
+                >
+                  <BandhgalaClaspSeal className="w-10 h-10 opacity-90" />
+                  <span className="pointer-events-none absolute -bottom-3 h-4 w-4 rotate-45 rounded-[3px] border border-[#E2CCA5] bg-[#162744]" />
+                </motion.button>
+              </div>
+
+              {/* Couple & Bismillah Teaser */}
+              <div className="mt-10 space-y-2">
+                <p dir="rtl" className="font-arabic text-2xl text-[#E2CCA5]">
+                  {weddingConfig.verses.bismillahArabic}
+                </p>
+                <h1 className="font-display text-4xl font-semibold tracking-wide text-[#FAF7F4]">
+                  {weddingConfig.couple.groomFirstName}{" "}
+                  <span className="italic text-[#D9BCB4]">&amp;</span>{" "}
+                  {weddingConfig.couple.brideFirstName}
+                </h1>
+                <p className="font-engraved text-[10px] tracking-[0.26em] uppercase text-[#A6B9C8]">
+                  Nikah &amp; Dawat-e-Walima · 10 &amp; 11 Jan 2027
+                </p>
+              </div>
+
+              {/* Tap to Open CTA */}
               <motion.button
                 type="button"
+                onClick={handleOpen}
                 whileHover={shouldReduceMotion ? undefined : { scale: 1.03 }}
                 whileTap={{ scale: 0.96 }}
-                onClick={() => handleOpen(true)}
-                className="group relative inline-flex items-center gap-3 rounded-full border border-[#CBD2DC]/55 bg-gradient-to-r from-[#1D283E] via-[#2F518F] to-[#1D283E] px-6 py-3.5 text-sm font-medium text-[#FAF7F4] shadow-[0_10px_30px_rgba(47,81,143,0.48)] transition-all hover:border-[#E2CCA5]/85 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E2CCA5]"
+                className="mt-7 inline-flex flex-col items-center gap-1.5 rounded-full border border-[#E2CCA5]/60 bg-[#152644]/85 px-8 py-3 text-center shadow-[0_10px_28px_rgba(0,0,0,0.45)] hover:bg-[#1E355E] transition-colors cursor-pointer"
               >
-                <motion.span
-                  animate={isOpening ? { rotate: 180, scale: 1.15 } : { rotate: 0, scale: 1 }}
-                  transition={{ duration: 0.45 }}
-                  className="inline-flex"
-                >
-                  <BandhgalaClaspSeal className="w-8 h-8 transition-transform duration-500 group-hover:rotate-45" />
-                </motion.span>
-                <span className="tracking-wide">Unclasp &amp; Open Invitation</span>
-                <Volume2 className="w-4 h-4 text-[#E2CCA5]" />
+                <span className="font-display italic text-xl text-[#E2CCA5]">
+                  Tap to Open
+                </span>
+                <span className="font-engraved text-[9px] tracking-[0.22em] uppercase text-[#CBD2DC]/85">
+                  With Arabic Wedding Sound
+                </span>
               </motion.button>
-
-              <button
-                type="button"
-                onClick={() => handleOpen(false)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-[#A6B9C8] hover:text-[#FAF7F4] transition-colors focus:outline-none focus-visible:ring-1 focus-visible:ring-[#CBD2DC]/60 rounded-full"
-              >
-                <VolumeX className="w-3.5 h-3.5" />
-                <span>Enter quietly without audio</span>
-              </button>
-            </div>
-          </motion.div>
+            </motion.div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
