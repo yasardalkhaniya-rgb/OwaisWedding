@@ -2,14 +2,12 @@ import React, { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { weddingConfig } from "../data/weddingConfig";
-import {
-  BotanicalZariSprig,
-  JaaliDivider,
-  MughalKhatamRosette,
-} from "./ornaments/IslamicOrnaments";
+import { BotanicalZariSprig, JaaliDivider } from "./ornaments/IslamicOrnaments";
+import { Animated3DText } from "./ornaments/Typography3D";
 
 interface HeroSectionProps {
-  onNextPage: () => void;
+  gateOpen: boolean;
+  onScrollNext: () => void;
 }
 
 interface TimeRemaining {
@@ -53,7 +51,7 @@ function computeCountdown(): TimeRemaining {
   };
 }
 
-export const HeroSection: React.FC<HeroSectionProps> = ({ onNextPage }) => {
+export const HeroSection: React.FC<HeroSectionProps> = ({ gateOpen, onScrollNext }) => {
   const [countdown, setCountdown] = useState<TimeRemaining>(computeCountdown);
   const shouldReduceMotion = useReducedMotion();
   const tributeText = weddingConfig.tribute.inLovingMemoryOf.trim();
@@ -65,180 +63,184 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNextPage }) => {
     return () => window.clearInterval(interval);
   }, []);
 
-  const stagger = (delay: number) =>
-    shouldReduceMotion
-      ? {}
-      : {
-          initial: { opacity: 0, y: 12 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] as const },
-        };
-
   return (
     <section
+      id="hero-section"
       aria-label="Sacred Opening, Couple Introduction, and Countdown"
-      className="relative min-h-full flex flex-col justify-between overflow-hidden bg-gradient-to-b from-[#0C182D] via-[#0F1E37] to-[#0A1323] silk-grain pl-6 pr-11 sm:pl-8 sm:pr-12 pt-12 pb-20 text-center text-[#FAF7F4]"
+      className="relative min-h-[96svh] flex flex-col justify-between px-6 sm:px-8 pt-14 pb-8 text-center text-[#FAF6EB]"
     >
-      {/* Luminous Full Moon & Soft Sky Glow */}
-      <div className="pointer-events-none absolute right-5 top-12 z-0">
-        <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[#FFFDF7] via-[#F3E7CE] to-[#C6A87C] opacity-80 shadow-[0_0_38px_rgba(243,231,206,0.5)]" />
-      </div>
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 78% 15%, rgba(243, 231, 206, 0.14) 0%, transparent 45%), radial-gradient(circle at 50% 85%, rgba(47, 81, 143, 0.3) 0%, transparent 55%)",
-        }}
-      />
-
-      {/* Arch Hairline Frame */}
-      <div className="pointer-events-none absolute inset-3 rounded-[26px] border border-[#E2CCA5]/28" />
-
-      {/* Side Botanical Pearl-Sapphire Sprays */}
+      {/* Subtle Corner Botanical Pista-Ivory Sprays */}
       <div className="pointer-events-none absolute -top-2 -left-4 opacity-50">
-        <BotanicalZariSprig className="w-24 h-24" variant="groom" />
+        <BotanicalZariSprig className="w-28 h-28" variant="groom" />
       </div>
-      <div className="pointer-events-none absolute -bottom-3 -left-4 opacity-40 rotate-90">
-        <BotanicalZariSprig className="w-24 h-24" variant="bride" />
+      <div className="pointer-events-none absolute bottom-4 -right-4 opacity-45">
+        <BotanicalZariSprig className="w-28 h-28" variant="bride" flip />
       </div>
-
-      {/* Subtle Rotating Khatam Rosette */}
-      <motion.div
-        animate={shouldReduceMotion ? undefined : { rotate: 360 }}
-        transition={{ duration: 115, repeat: Infinity, ease: "linear" }}
-        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.14]"
-      >
-        <MughalKhatamRosette className="w-72 h-72" tone="silver" />
-      </motion.div>
 
       {/* Top Sacred Salutation */}
-      <div className="relative z-10 pt-0.5">
-        <motion.div {...stagger(0.05)}>
-          <p dir="rtl" className="font-arabic text-xl sm:text-2xl text-[#E2CCA5] leading-relaxed">
-            {weddingConfig.verses.bismillahArabic}
-          </p>
-          <p className="mt-0.5 mx-auto max-w-[260px] font-display italic text-[13.5px] leading-snug text-[#FAF7F4]/92">
-            {weddingConfig.verses.graceSalutation}
-          </p>
-        </motion.div>
+      <div className="relative z-20 pt-2">
+        {gateOpen && (
+          <>
+            <Animated3DText
+              as="p"
+              dir="rtl"
+              delay={0.05}
+              immediate
+              className="font-arabic text-2xl sm:text-[28px] text-[#EAE0C8] font-3d-ivory leading-relaxed"
+            >
+              {weddingConfig.verses.bismillahArabic}
+            </Animated3DText>
 
-        <motion.div {...stagger(0.12)} className="mt-1.5">
-          <p className="font-engraved text-[9px] tracking-[0.22em] uppercase text-[#E2CCA5]">
-            ~ Nikah &amp; Dawat-e-Walima ~
-          </p>
-          <p className="mt-0.5 mx-auto max-w-[285px] text-[10.5px] leading-snug text-[#CBD2DC]/88">
-            {weddingConfig.verses.hostSalutation}
-          </p>
-        </motion.div>
+            <Animated3DText
+              as="p"
+              delay={0.14}
+              immediate
+              className="mt-1.5 mx-auto max-w-[248px] font-display italic text-[14.5px] leading-snug text-[#FAF6EB]/95"
+            >
+              {weddingConfig.verses.graceSalutation}
+            </Animated3DText>
 
-        {tributeText.length > 0 && (
+            <Animated3DText as="div" delay={0.22} immediate className="mt-2.5">
+              <p className="font-engraved text-[9.5px] tracking-[0.24em] uppercase text-[#EAE0C8]">
+                ~ Nikah &amp; Dawat-e-Walima ~
+              </p>
+              <p className="mt-1 mx-auto max-w-[295px] text-[11px] leading-relaxed text-[#C4D2C7]">
+                {weddingConfig.verses.hostSalutation}
+              </p>
+            </Animated3DText>
+
+            {tributeText.length > 0 && (
+              <Animated3DText
+                delay={0.26}
+                immediate
+                className="mt-2 mx-auto max-w-xs rounded-xl border border-[#EAE0C8]/30 bg-[#142A1F]/75 px-3 py-1"
+              >
+                <p className="font-engraved text-[8.5px] tracking-[0.2em] uppercase text-[#C4D2C7]">
+                  In Loving Memory Of
+                </p>
+                <p className="font-display text-xs font-medium text-[#FAF6EB]">{tributeText}</p>
+              </Animated3DText>
+            )}
+          </>
+        )}
+      </div>
+
+      {/* Center Grand 3D Couple Reveal */}
+      <div className="relative z-20 my-auto py-4">
+        <div className="my-2">
+          <JaaliDivider dark />
+        </div>
+
+        {gateOpen && (
           <motion.div
-            {...stagger(0.18)}
-            className="mt-1.5 mx-auto max-w-xs rounded-xl border border-[#E2CCA5]/30 bg-[#14233F]/75 px-3 py-1"
+            initial={shouldReduceMotion ? false : { opacity: 0, rotateX: 18, y: 20 }}
+            animate={{ opacity: 1, rotateX: 0, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="perspective-900 mx-auto max-w-[330px] rounded-[26px] border border-[#EAE0C8]/38 bg-[#102218]/80 backdrop-blur-md px-5 py-5 shadow-[0_22px_55px_rgba(0,0,0,0.5)]"
           >
-            <p className="font-engraved text-[8.5px] tracking-[0.2em] uppercase text-[#A6B9C8]">
-              In Loving Memory Of
-            </p>
-            <p className="font-display text-xs font-medium text-[#FAF7F4]">{tributeText}</p>
+            {/* Groom */}
+            <div>
+              <Animated3DText
+                as="h1"
+                delay={0.3}
+                immediate
+                className="font-display text-[44px] sm:text-[50px] font-semibold tracking-tight zari-shimmer-text leading-none"
+              >
+                {weddingConfig.couple.groomFirstName}
+              </Animated3DText>
+              <p className="mt-1 font-display text-base font-medium text-[#EAE0C8]">
+                {weddingConfig.couple.groomFullName}
+              </p>
+              <p className="text-[10.5px] italic text-[#9EB3A5]">
+                ({weddingConfig.couple.groomParents})
+              </p>
+            </div>
+
+            {/* Weds Crest */}
+            <div className="my-3 flex items-center justify-center gap-2.5">
+              <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#EAE0C8]" />
+              <span className="rounded-full border border-[#EAE0C8]/60 bg-[#1B3A2A] px-3 py-0.5 font-display text-xs italic text-[#FAF6EB] shadow-sm">
+                Weds
+              </span>
+              <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#EAE0C8]" />
+            </div>
+
+            {/* Bride */}
+            <div>
+              <Animated3DText
+                as="h2"
+                delay={0.38}
+                immediate
+                className="font-display text-[44px] sm:text-[50px] font-semibold tracking-tight text-[#FAF6EB] font-3d-ivory leading-none"
+              >
+                {weddingConfig.couple.brideFirstName}
+              </Animated3DText>
+              <p className="mt-1 font-display text-base font-medium text-[#D6C59E]">
+                {weddingConfig.couple.brideFullName}
+              </p>
+              <p className="text-[10.5px] italic text-[#9EB3A5]">
+                ({weddingConfig.couple.brideParents})
+              </p>
+            </div>
           </motion.div>
         )}
       </div>
 
-      {/* Center Grand Couple Reveal */}
-      <motion.div {...stagger(0.22)} className="relative z-10 my-auto py-1.5">
-        <div className="my-1">
-          <JaaliDivider dark />
-        </div>
+      {/* Counting Down to Forever + Scroll Cue */}
+      <div className="relative z-20 space-y-3">
+        {gateOpen && (
+          <>
+            <Animated3DText delay={0.44} immediate>
+              <p className="font-display italic text-xl text-[#EAE0C8] font-3d-ivory leading-none">
+                {countdown.phase === "mubarak"
+                  ? "BarakAllahu Lakuma"
+                  : countdown.phase === "walima-day"
+                    ? "Dawat-e-Walima Today"
+                    : "Counting Down to Forever"}
+              </p>
 
-        <div className="mx-auto max-w-[300px] rounded-[22px] border border-[#E2CCA5]/35 bg-[#0D192E]/78 backdrop-blur-md px-4 py-3.5 shadow-[0_18px_45px_rgba(0,0,0,0.45)]">
-          {/* Groom */}
-          <div>
-            <h1 className="font-display text-[34px] sm:text-[38px] font-semibold tracking-tight zari-shimmer-text leading-none">
-              {weddingConfig.couple.groomFirstName}
-            </h1>
-            <p className="mt-0.5 font-display text-[15px] font-medium text-[#CBD2DC]">
-              {weddingConfig.couple.groomFullName}
-            </p>
-            <p className="text-[10px] italic text-[#A6B9C8]">
-              ({weddingConfig.couple.groomParents})
-            </p>
-          </div>
-
-          {/* Weds Divider */}
-          <div className="my-2 flex items-center justify-center gap-2.5">
-            <span className="h-px w-9 bg-gradient-to-r from-transparent to-[#E2CCA5]" />
-            <span className="rounded-full border border-[#E2CCA5]/60 bg-[#142544] px-2.5 py-0.5 font-display text-xs italic text-[#E2CCA5]">
-              Weds
-            </span>
-            <span className="h-px w-9 bg-gradient-to-l from-transparent to-[#E2CCA5]" />
-          </div>
-
-          {/* Bride */}
-          <div>
-            <h2 className="font-display text-[34px] sm:text-[38px] font-semibold tracking-tight text-[#FAF7F4] leading-none">
-              {weddingConfig.couple.brideFirstName}
-            </h2>
-            <p className="mt-0.5 font-display text-[15px] font-medium text-[#D9BCB4]">
-              {weddingConfig.couple.brideFullName}
-            </p>
-            <p className="text-[10px] italic text-[#A6B9C8]">
-              ({weddingConfig.couple.brideParents})
-            </p>
-          </div>
-        </div>
-      </motion.div>
-
-      {/* Counting Down to Forever (On First Page) + Scroll Cue */}
-      <motion.div {...stagger(0.3)} className="relative z-10 space-y-2">
-        <div>
-          <p className="font-display italic text-lg text-[#E2CCA5] leading-none">
-            {countdown.phase === "mubarak"
-              ? "BarakAllahu Lakuma"
-              : countdown.phase === "walima-day"
-                ? "Dawat-e-Walima Today"
-                : "Counting Down to Forever"}
-          </p>
-
-          {(countdown.phase === "upcoming" || countdown.phase === "nikah-day") && (
-            <div className="mt-1.5 mx-auto grid max-w-[276px] grid-cols-4 gap-1.5">
-              {[
-                { label: "Days", value: countdown.days },
-                { label: "Hours", value: countdown.hours },
-                { label: "Mins", value: countdown.minutes },
-                { label: "Secs", value: countdown.seconds },
-              ].map((unit) => (
-                <div
-                  key={unit.label}
-                  className="rounded-xl border border-[#CBD2DC]/25 bg-[#12213C]/85 py-1 text-center shadow-sm"
-                >
-                  <div className="font-display text-lg font-semibold text-[#FAF7F4] tabular-nums leading-none">
-                    {String(unit.value).padStart(2, "0")}
-                  </div>
-                  <div className="mt-0.5 font-engraved text-[7px] tracking-[0.14em] uppercase text-[#A6B9C8]">
-                    {unit.label}
-                  </div>
+              {(countdown.phase === "upcoming" || countdown.phase === "nikah-day") && (
+                <div className="mt-2.5 mx-auto grid max-w-[296px] grid-cols-4 gap-2">
+                  {[
+                    { label: "Days", value: countdown.days },
+                    { label: "Hours", value: countdown.hours },
+                    { label: "Mins", value: countdown.minutes },
+                    { label: "Secs", value: countdown.seconds },
+                  ].map((unit) => (
+                    <div
+                      key={unit.label}
+                      className="rounded-xl border border-[#EAE0C8]/28 bg-[#12261C]/88 backdrop-blur-sm py-1.5 text-center shadow-[0_10px_24px_rgba(0,0,0,0.35)]"
+                    >
+                      <div className="font-display text-xl font-semibold text-[#FAF6EB] tabular-nums leading-none">
+                        {String(unit.value).padStart(2, "0")}
+                      </div>
+                      <div className="mt-0.5 font-engraved text-[7.5px] tracking-[0.14em] uppercase text-[#9EB3A5]">
+                        {unit.label}
+                      </div>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
+              )}
+            </Animated3DText>
 
-        <button
-          type="button"
-          onClick={onNextPage}
-          className="inline-flex flex-col items-center gap-0.5 text-[#E2CCA5] hover:text-[#FAF7F4] transition-colors cursor-pointer"
-        >
-          <span className="font-engraved text-[9px] tracking-[0.24em] uppercase">
-            Swipe Up · View Dates
-          </span>
-          <motion.span
-            animate={shouldReduceMotion ? undefined : { y: [0, 3, 0] }}
-            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <ChevronDown className="w-4 h-4" />
-          </motion.span>
-        </button>
-      </motion.div>
+            <button
+              type="button"
+              onClick={onScrollNext}
+              className="mt-1 inline-flex flex-col items-center gap-0.5 text-[#EAE0C8] hover:text-[#FAF6EB] transition-colors cursor-pointer"
+            >
+              <span className="font-engraved text-[9.5px] tracking-[0.3em] uppercase">
+                Scroll
+              </span>
+              <motion.span
+                animate={shouldReduceMotion ? undefined : { y: [0, 5, 0] }}
+                transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <ChevronDown className="w-4 h-4" />
+              </motion.span>
+            </button>
+          </>
+        )}
+      </div>
     </section>
   );
 };
