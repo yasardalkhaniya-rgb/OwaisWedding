@@ -42,7 +42,7 @@ class WeddingNasheedPlayer {
 
     if (fadeInMs > 0) {
       try {
-        el.volume = 0.04;
+        el.volume = 0;
       } catch {
         // Some mobile browsers treat HTMLAudioElement.volume as read-only
       }
@@ -66,7 +66,7 @@ class WeddingNasheedPlayer {
             return;
           }
           const progress = Math.min(1, (now - startTime) / fadeInMs);
-          const nextVol = 0.04 + (targetVolume - 0.04) * progress;
+          const nextVol = targetVolume * progress;
           try {
             this.audio.volume = nextVol;
           } catch {

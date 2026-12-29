@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Volume2, VolumeX } from "lucide-react";
-import { OpeningReveal } from "./components/OpeningReveal";
+import { OpeningCurtain } from "./components/OpeningCurtain";
 import { HeroSection } from "./components/HeroSection";
 import { CoupleRevealSection } from "./components/CoupleRevealSection";
 import { CalendarGallerySection } from "./components/CalendarGallerySection";
@@ -14,26 +14,26 @@ import { ambientAudio } from "./utils/ambientAudio";
 import { weddingConfig } from "./data/weddingConfig";
 
 export const App: React.FC = () => {
-  const [gateOpen, setGateOpen] = useState(false);
-  const [curtainsParting, setCurtainsParting] = useState(false);
+  const [curtainsVisible, setCurtainsVisible] = useState(true);
+  const [scrollLocked, setScrollLocked] = useState(true);
+  const [cardArrived, setCardArrived] = useState(false);
   const [audioEnabled, setAudioEnabled] = useState(false);
   const [venueEventId, setVenueEventId] = useState<"nikah" | "walima">("nikah");
-  const shouldReduceMotion = useReducedMotion();
 
-  // Lock page scrolling while entry gate is closed
+  // Lock page vertical scrolling while curtains hold closed
   useEffect(() => {
-    document.body.style.overflow = !gateOpen ? "hidden" : "";
+    document.body.style.overflow = scrollLocked ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [gateOpen]);
+  }, [scrollLocked]);
 
   // Pause wedding nasheed when browser tab goes hidden, resume only if active
   useEffect(() => {
     const handleVisibility = () => {
       if (document.hidden && ambientAudio.isPlaying()) {
         ambientAudio.stop();
-      } else if (!document.hidden && audioEnabled && gateOpen && !ambientAudio.isPlaying()) {
+      } else if (!document.hidden && audioEnabled && !scrollLocked && !ambientAudio.isPlaying()) {
         void ambientAudio.start();
       }
     };
@@ -42,8 +42,9 @@ export const App: React.FC = () => {
       document.removeEventListener("visibilitychange", handleVisibility);
       ambientAudio.stop();
     };
-  }, [audioEnabled, gateOpen]);
+  }, [audioEnabled, scrollLocked]);
 
+  // Start Wedding Nasheed synchronously inside tap handler with smooth 1.8s 0 -> target fade
   const handleStartAudio = () => {
     if (!audioEnabled) {
       void ambientAudio.start(1800).then((started) => {
@@ -52,10 +53,18 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleEnterInvitation = () => {
-    setCurtainsParting(true);
-    setGateOpen(true);
-    window.scrollTo({ top: 0, behavior: "auto" });
+  const handleCardArrive = () => {
+    setCardArrived(true);
+  };
+
+  const handleUnlockScroll = () => {
+    setScrollLocked(false);
+  };
+
+  const handleCompleteCurtains = () => {
+    setCardArrived(true);
+    setScrollLocked(false);
+    setCurtainsVisible(false);
     if (!audioEnabled && !ambientAudio.isPlaying()) {
       void ambientAudio.start(1800).then((started) => {
         if (started) setAudioEnabled(true);
@@ -76,8 +85,9 @@ export const App: React.FC = () => {
   const handleReplayGate = () => {
     ambientAudio.reset();
     setAudioEnabled(false);
-    setCurtainsParting(false);
-    setGateOpen(false);
+    setCardArrived(false);
+    setScrollLocked(true);
+    setCurtainsVisible(true);
     window.scrollTo({ top: 0, behavior: "auto" });
   };
 
@@ -98,7 +108,7 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-dvh w-full overflow-x-clip bg-[#0B2419] sm:py-5 sm:px-4">
+    <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#FBF8F1] sm:bg-[#0B2419] sm:py-5 sm:px-4">
       {/* Desktop atmospheric Royal Forest Green & Ivory glow surround */}
       <div
         className="pointer-events-none fixed inset-0 hidden sm:block"
@@ -108,53 +118,59 @@ export const App: React.FC = () => {
         }}
       />
 
-      {/* Unhurried, Heartfelt Envelope & Royal Velvet Curtain Reveal */}
-      <OpeningReveal
-        isOpen={gateOpen}
-        audioEnabled={audioEnabled}
-        onToggleAudio={handleToggleAudio}
+      {/* Seamless Velvet Curtain Video Compositor Overlay */}
+      <OpeningCurtain
+        isCurtainsVisible={curtainsVisible}
+        isScrollLocked={scrollLocked}
         onStartAudio={handleStartAudio}
-        onCurtainsPart={() => setCurtainsParting(true)}
-        onEnter={handleEnterInvitation}
+        onCardArrive={handleCardArrive}
+        onUnlockScroll={handleUnlockScroll}
+        onComplete={handleCompleteCurtains}
       />
 
-      {/* Persistent Top-Right Floating Audio Toggle */}
-      {gateOpen && (
-        <div className="pointer-events-none fixed inset-x-0 top-4 sm:top-9 z-40 mx-auto flex max-w-[460px] justify-end px-4">
-          <button
-            type="button"
-            onClick={handleToggleAudio}
-            aria-label={audioEnabled ? "Mute Wedding Nasheed" : "Play Wedding Nasheed"}
-            className="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-lg border border-[#FAF6EB]/65 bg-[#113525]/92 backdrop-blur-md text-[#FAF6EB] shadow-[0_6px_20px_rgba(11,36,25,0.35)] hover:bg-[#1B4D38] transition-colors cursor-pointer"
-          >
-            {audioEnabled ? (
-              <Volume2 className="w-4 h-4 animate-pulse" />
-            ) : (
-              <VolumeX className="w-4 h-4 text-[#D4B679]" />
-            )}
-          </button>
-        </div>
-      )}
-
-      {/* Single Continuous Scroll Invitation Column (rendered & ready underneath curtains from second 0) */}
-      <motion.main
+      {/* Top-Right Mute Toggle: sits z-40 behind closed curtains (hidden while idle) and fades cleanly in once parted */}
+      <motion.div
         initial={false}
-        animate={shouldReduceMotion || gateOpen || curtainsParting ? { scale: 1 } : { scale: 0.96 }}
-        transition={{ duration: 2.2, ease: [0.25, 0.1, 0.25, 1] }}
-        style={{ transformOrigin: "50% 360px" }}
-        className="relative mx-auto w-full max-w-[460px] min-h-dvh overflow-x-clip bg-[#FAF6EB] bg-gradient-to-b from-[#FFFDF8] via-[#FAF6EB] to-[#F1E8D4] sm:rounded-[34px] sm:border-2 sm:border-[#D4B679]/55 sm:shadow-[0_32px_90px_rgba(0,0,0,0.68)]"
+        animate={{ opacity: cardArrived ? 1 : 0 }}
+        transition={{ duration: 0.7, ease: [0.25, 0.08, 0.25, 1] }}
+        className={`pointer-events-none fixed inset-x-0 top-3.5 sm:top-8 mx-auto flex max-w-[430px] justify-end px-3.5 ${
+          cardArrived ? "z-[60]" : "z-40"
+        }`}
       >
-        {/* Ivory organza texture overlay separated from background gradient */}
+        <button
+          type="button"
+          onClick={handleToggleAudio}
+          disabled={!cardArrived}
+          aria-label={audioEnabled ? "Mute Wedding Nasheed" : "Play Wedding Nasheed"}
+          className={`flex h-10 w-10 items-center justify-center rounded-lg border border-[#FBF8F1]/65 bg-[#113525]/92 backdrop-blur-md text-[#FBF8F1] shadow-[0_6px_20px_rgba(11,36,25,0.35)] hover:bg-[#1B4D38] transition-colors cursor-pointer ${
+            cardArrived ? "pointer-events-auto" : "pointer-events-none"
+          }`}
+        >
+          {audioEnabled ? (
+            <Volume2 className="w-4 h-4 animate-pulse" />
+          ) : (
+            <VolumeX className="w-4 h-4 text-[#D4B679]" />
+          )}
+        </button>
+      </motion.div>
+
+      {/* Centered Mobile Showcase Frame (max-w-[430px] mx-auto) in crisp Ivory #FBF8F1, flush at top: 0 */}
+      <main className="relative mx-auto w-full max-w-[430px] min-h-[100dvh] overflow-x-clip bg-[#FBF8F1] sm:rounded-[34px] sm:border-2 sm:border-[#D4B679]/55 sm:shadow-[0_32px_90px_rgba(0,0,0,0.68)]">
+        {/* Ivory organza texture overlay */}
         <div className="pointer-events-none absolute inset-0 organza-grain z-0" />
 
         {/* Multi-depth 3D Background Parallax Layer */}
-        {gateOpen && <Atmospheric3DBackdrop />}
+        {!scrollLocked && <Atmospheric3DBackdrop />}
 
         {/* Continuous Double Hairline Royal Forest Frame inside scroll canvas */}
         <div className="pointer-events-none absolute inset-3 rounded-[26px] border border-[#1A4A34]/30 z-10" />
 
-        {/* Section 1: Rendered underneath curtains at opacity: 1 so velvet drapes open directly onto the live Hero */}
-        <HeroSection gateOpen={true} onScrollNext={handleScrollToCouple} />
+        {/* Exact First Screen at scrollY = 0: Warm Ivory Bismillah, Surah 78:8, Union of Two Souls & Countdown */}
+        <HeroSection
+          gateOpen={true}
+          cardArrived={cardArrived}
+          onScrollNext={handleScrollToCouple}
+        />
 
         <WavyScrollDivider />
 
@@ -163,12 +179,12 @@ export const App: React.FC = () => {
 
         <WavyScrollDivider />
 
-        {/* Save the Date January 2027 Calendar above Owais's Nikah (date clicks scroll to Nikah / Walima) */}
+        {/* Save the Date January 2027 Calendar above Owais's Nikah */}
         <CalendarGallerySection onJumpToCeremony={handleJumpToCeremony} />
 
         <WavyScrollDivider />
 
-        {/* Owais's Nikah & Dawat-e-Walima with Personal Artwork (no 3D Flip Card) */}
+        {/* Owais's Nikah & Dawat-e-Walima */}
         <CeremoniesShowcaseSection onJumpToVenue={handleJumpToVenue} />
 
         <WavyScrollDivider />
@@ -184,7 +200,7 @@ export const App: React.FC = () => {
           onSelectId={setVenueEventId}
           onReplayGate={handleReplayGate}
         />
-      </motion.main>
+      </main>
 
       <span className="sr-only">
         {weddingConfig.couple.groomFirstName} and {weddingConfig.couple.brideFirstName} — Nikah and
