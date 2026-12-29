@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Heart, Sparkles } from "lucide-react";
 import { weddingConfig, type WeddingEvent } from "../data/weddingConfig";
@@ -16,13 +16,17 @@ interface CalendarGallerySectionProps {
 
 /**
  * Save the Date — Spacious January 2027 Calendar arranged above Owais's Nikah.
- * Clicking date 10 or 11 previews the ceremony summary in place without scrolling;
- * clicking the medallions below selects and scrolls directly to Owais's Nikah or Dawat-e-Walima.
+ * Clicking date 10 or 11 focuses the corresponding medallion below with a larger
+ * scale and continuous heartbeat pulse (and updates the summary card in place).
+ * Clicking a medallion scrolls cleanly down to Owais's Nikah or Dawat-e-Walima.
  */
 export const CalendarGallerySection: React.FC<CalendarGallerySectionProps> = ({
   onJumpToCeremony,
 }) => {
   const [selectedEventId, setSelectedEventId] = useState<"nikah" | "walima">("nikah");
+  const [beatingMedallion, setBeatingMedallion] = useState<"nikah" | "walima" | null>(null);
+  const nikahMedallionRef = useRef<HTMLButtonElement | null>(null);
+  const walimaMedallionRef = useRef<HTMLButtonElement | null>(null);
   const shouldReduceMotion = useReducedMotion();
 
   const { leadingBlanks, daysInMonth } = useMemo(() => {
@@ -37,10 +41,23 @@ export const CalendarGallerySection: React.FC<CalendarGallerySectionProps> = ({
   const activeEvent: WeddingEvent =
     selectedEventId === "nikah" ? weddingConfig.events.nikah : weddingConfig.events.walima;
 
-  const handleSelectAndScroll = (eventId: "nikah" | "walima") => {
+  const handleDateClick = (eventId: "nikah" | "walima") => {
     setSelectedEventId(eventId);
+    setBeatingMedallion(eventId);
+    const targetRef = eventId === "nikah" ? nikahMedallionRef : walimaMedallionRef;
+    window.requestAnimationFrame(() => {
+      targetRef.current?.focus({ preventScroll: true });
+    });
+  };
+
+  const handleMedallionClick = (eventId: "nikah" | "walima") => {
+    setSelectedEventId(eventId);
+    setBeatingMedallion(eventId);
     onJumpToCeremony(eventId);
   };
+
+  const isNikahFocused = beatingMedallion === "nikah";
+  const isWalimaFocused = beatingMedallion === "walima";
 
   return (
     <section
@@ -97,7 +114,7 @@ export const CalendarGallerySection: React.FC<CalendarGallerySectionProps> = ({
           </p>
         </div>
 
-        {/* Clean Airy Calendar Grid — Clicking 10 or 11 previews the ceremony summary in place */}
+        {/* Clean Airy Calendar Grid — Clicking 10 or 11 highlights summary & focuses beating medallion */}
         <div className="relative z-20 mx-auto mt-4 max-w-[300px] border-b border-[#B8924A]/35 pb-4">
           <div className="grid grid-cols-7 gap-1.5 text-center">
             {leadingBlanks.map((_, idx) => (
@@ -117,7 +134,7 @@ export const CalendarGallerySection: React.FC<CalendarGallerySectionProps> = ({
                     key={day}
                     type="button"
                     whileTap={{ scale: 0.9 }}
-                    onClick={() => setSelectedEventId(isNikah ? "nikah" : "walima")}
+                    onClick={() => handleDateClick(isNikah ? "nikah" : "walima")}
                     aria-pressed={isSelected}
                     aria-label={
                       isNikah
@@ -171,23 +188,70 @@ export const CalendarGallerySection: React.FC<CalendarGallerySectionProps> = ({
           </p>
         </div>
 
-        {/* The Nikah & Dawat-e-Walima Medallions Below Calendar (No 3D Flip Card — Scroll Navigation) */}
-        <div className="relative z-20 pt-4">
-          <div className="grid grid-cols-2 gap-6 max-w-[250px] mx-auto">
+        {/* The Nikah & Dawat-e-Walima Medallions Below Calendar */}
+        <div className="relative z-20 pt-5">
+          <div className="grid grid-cols-2 gap-6 max-w-[265px] mx-auto items-start">
+            {/* Nikah Medallion */}
             <motion.button
+              ref={nikahMedallionRef}
               type="button"
-              whileHover={shouldReduceMotion ? undefined : { y: -3, scale: 1.05 }}
+              data-focused-medallion={isNikahFocused ? "true" : "false"}
+              whileHover={shouldReduceMotion ? undefined : { y: -3 }}
               whileTap={{ scale: 0.94 }}
-              onClick={() => handleSelectAndScroll("nikah")}
+              onClick={() => handleMedallionClick("nikah")}
               aria-label="Scroll to Owais's Nikah"
-              className="group flex flex-col items-center cursor-pointer focus:outline-none"
+              className={`group flex flex-col items-center cursor-pointer rounded-2xl px-2 py-1.5 transition-all focus:outline-none ${
+                isNikahFocused
+                  ? "opacity-100"
+                  : beatingMedallion === "walima"
+                    ? "opacity-65 scale-95"
+                    : "opacity-100"
+              }`}
             >
-              <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#B8924A] p-1 bg-[#FAF6EB] shadow-[0_8px_20px_rgba(17,53,37,0.18)] group-hover:scale-105 transition-transform">
-                <div className="flex h-full w-full items-center justify-center rounded-full bg-[#FAF6EB] text-[#113525] border border-[#1A4A34]/25">
-                  <Sparkles className="w-5 h-5" />
-                </div>
+              <div className="relative flex items-center justify-center">
+                {isNikahFocused && !shouldReduceMotion && (
+                  <motion.span
+                    aria-hidden="true"
+                    initial={{ scale: 1, opacity: 0.6 }}
+                    animate={{ scale: [1.05, 1.55], opacity: [0.55, 0] }}
+                    transition={{ duration: 1.35, repeat: Infinity, ease: "easeOut" }}
+                    className="pointer-events-none absolute inset-0 rounded-full border-2 border-[#B8924A]"
+                  />
+                )}
+                <motion.div
+                  animate={
+                    isNikahFocused
+                      ? shouldReduceMotion
+                        ? { scale: 1.2 }
+                        : { scale: [1.18, 1.32, 1.2, 1.36, 1.18] }
+                      : { scale: 1 }
+                  }
+                  transition={
+                    isNikahFocused && !shouldReduceMotion
+                      ? {
+                          duration: 1.35,
+                          times: [0, 0.14, 0.28, 0.44, 1],
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                        }
+                      : { type: "spring", stiffness: 260, damping: 20 }
+                  }
+                  className={`flex h-14 w-14 items-center justify-center rounded-full border-2 p-1 bg-[#FAF6EB] transition-shadow ${
+                    isNikahFocused
+                      ? "border-[#113525] ring-4 ring-[#B8924A]/50 shadow-[0_12px_28px_rgba(184,146,74,0.45)]"
+                      : "border-[#B8924A] shadow-[0_8px_20px_rgba(17,53,37,0.18)]"
+                  }`}
+                >
+                  <div className="flex h-full w-full items-center justify-center rounded-full bg-[#FAF6EB] text-[#113525] border border-[#1A4A34]/25">
+                    <Sparkles className="w-5 h-5" />
+                  </div>
+                </motion.div>
               </div>
-              <span className="mt-1.5 font-display text-base font-semibold text-[#113525]">
+              <span
+                className={`mt-4 font-display text-base font-semibold transition-colors ${
+                  isNikahFocused ? "text-[#0B2419]" : "text-[#113525]"
+                }`}
+              >
                 {weddingConfig.events.nikah.label}
               </span>
               <span className="text-[9.5px] font-engraved tracking-[0.16em] uppercase text-[#3D6350]">
@@ -195,20 +259,67 @@ export const CalendarGallerySection: React.FC<CalendarGallerySectionProps> = ({
               </span>
             </motion.button>
 
+            {/* Walima Medallion */}
             <motion.button
+              ref={walimaMedallionRef}
               type="button"
-              whileHover={shouldReduceMotion ? undefined : { y: -3, scale: 1.05 }}
+              data-focused-medallion={isWalimaFocused ? "true" : "false"}
+              whileHover={shouldReduceMotion ? undefined : { y: -3 }}
               whileTap={{ scale: 0.94 }}
-              onClick={() => handleSelectAndScroll("walima")}
+              onClick={() => handleMedallionClick("walima")}
               aria-label="Scroll to Dawat-e-Walima"
-              className="group flex flex-col items-center cursor-pointer focus:outline-none"
+              className={`group flex flex-col items-center cursor-pointer rounded-2xl px-2 py-1.5 transition-all focus:outline-none ${
+                isWalimaFocused
+                  ? "opacity-100"
+                  : beatingMedallion === "nikah"
+                    ? "opacity-65 scale-95"
+                    : "opacity-100"
+              }`}
             >
-              <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#B8924A] p-1 bg-[#113525] shadow-[0_8px_20px_rgba(17,53,37,0.28)] group-hover:scale-105 transition-transform">
-                <div className="flex h-full w-full items-center justify-center rounded-full bg-[#1A4A34] text-[#FAF6EB]">
-                  <Heart className="w-5 h-5" />
-                </div>
+              <div className="relative flex items-center justify-center">
+                {isWalimaFocused && !shouldReduceMotion && (
+                  <motion.span
+                    aria-hidden="true"
+                    initial={{ scale: 1, opacity: 0.6 }}
+                    animate={{ scale: [1.05, 1.55], opacity: [0.55, 0] }}
+                    transition={{ duration: 1.35, repeat: Infinity, ease: "easeOut" }}
+                    className="pointer-events-none absolute inset-0 rounded-full border-2 border-[#1A4A34]"
+                  />
+                )}
+                <motion.div
+                  animate={
+                    isWalimaFocused
+                      ? shouldReduceMotion
+                        ? { scale: 1.2 }
+                        : { scale: [1.18, 1.32, 1.2, 1.36, 1.18] }
+                      : { scale: 1 }
+                  }
+                  transition={
+                    isWalimaFocused && !shouldReduceMotion
+                      ? {
+                          duration: 1.35,
+                          times: [0, 0.14, 0.28, 0.44, 1],
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                        }
+                      : { type: "spring", stiffness: 260, damping: 20 }
+                  }
+                  className={`flex h-14 w-14 items-center justify-center rounded-full border-2 p-1 bg-[#113525] transition-shadow ${
+                    isWalimaFocused
+                      ? "border-[#D4B679] ring-4 ring-[#1A4A34]/45 shadow-[0_12px_28px_rgba(17,53,37,0.48)]"
+                      : "border-[#B8924A] shadow-[0_8px_20px_rgba(17,53,37,0.28)]"
+                  }`}
+                >
+                  <div className="flex h-full w-full items-center justify-center rounded-full bg-[#1A4A34] text-[#FAF6EB]">
+                    <Heart className="w-5 h-5" />
+                  </div>
+                </motion.div>
               </div>
-              <span className="mt-1.5 font-display text-base font-semibold text-[#113525]">
+              <span
+                className={`mt-4 font-display text-base font-semibold transition-colors ${
+                  isWalimaFocused ? "text-[#0B2419]" : "text-[#113525]"
+                }`}
+              >
                 {weddingConfig.events.walima.label}
               </span>
               <span className="text-[9.5px] font-engraved tracking-[0.16em] uppercase text-[#3D6350]">
@@ -218,7 +329,7 @@ export const CalendarGallerySection: React.FC<CalendarGallerySectionProps> = ({
           </div>
 
           <p className="mt-2.5 font-display italic text-xs text-[#3D6350]">
-            Tap a date to preview · Tap an emblem to jump to details
+            Tap a date to highlight · Tap an emblem to jump to details
           </p>
         </div>
       </motion.div>

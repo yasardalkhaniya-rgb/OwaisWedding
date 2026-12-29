@@ -10,6 +10,7 @@ import {
   MughalScallopedArch,
 } from "./ornaments/IslamicOrnaments";
 import { Animated3DText, WavyScrollDivider } from "./ornaments/Typography3D";
+import nikahCoupleArchImg from "../assets/nikah-couple-arch.jpg";
 
 /**
  * Sections 2 & 3 (Reference 00:06–00:25):
@@ -32,7 +33,7 @@ export const CoupleRevealSection: React.FC = () => {
         whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
         viewport={{ once: true, amount: 0.14 }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="perspective-900 relative overflow-hidden rounded-[28px] border border-[#B8924A]/50 bg-[#FFFDF8]/95 px-5 pt-10 pb-8 shadow-[0_22px_52px_rgba(17,53,37,0.14)]"
+        className="perspective-900 relative overflow-hidden rounded-[28px] border border-[#B8924A]/50 bg-[#FAF5E8] pt-10 pb-0 shadow-[0_22px_52px_rgba(17,53,37,0.14)]"
       >
         <div className="pointer-events-none absolute inset-0 organza-grain" />
 
@@ -54,7 +55,7 @@ export const CoupleRevealSection: React.FC = () => {
           <MughalScallopedArch className="w-full h-9" strokeColor="#1A4A34" />
         </div>
 
-        <div className="relative z-20 space-y-2.5 pt-2">
+        <div className="relative z-20 px-5 pt-2 space-y-2">
           <Animated3DText
             as="p"
             dir="rtl"
@@ -75,39 +76,41 @@ export const CoupleRevealSection: React.FC = () => {
             The Nikah of
           </Animated3DText>
 
-          {/* Botanical Rose & Forest Arch Framing Names */}
-          <div className="relative mx-auto mt-2 max-w-[270px] rounded-t-[130px] rounded-b-[24px] border-2 border-[#1A4A34]/30 bg-gradient-to-b from-[#FAF6EB] to-[#EFE6D1] px-4 py-6 shadow-inner">
-            <div className="pointer-events-none -mt-10 mb-1 flex justify-center">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#B8924A] bg-[#113525] shadow-md">
-                <BandhgalaClaspSeal className="w-7 h-7" />
-              </div>
+          <div className="mx-auto flex justify-center py-0.5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#B8924A] bg-[#113525] shadow-md">
+              <BandhgalaClaspSeal className="w-6 h-6" />
             </div>
+          </div>
 
+          <div className="pt-0.5">
             <Animated3DText
               as="h2"
               delay={0.18}
-              className="font-display text-[46px] font-semibold forest-shimmer-text leading-none"
+              className="font-display text-[44px] font-semibold forest-shimmer-text leading-none"
             >
               {weddingConfig.couple.groomFirstName}
             </Animated3DText>
 
-            <p className="my-1.5 font-display text-2xl italic text-[#B8924A]">&amp;</p>
+            <p className="my-1 font-display text-2xl italic text-[#B8924A]">&amp;</p>
 
             <Animated3DText
               as="h2"
               delay={0.24}
-              className="font-display text-[46px] font-semibold text-[#113525] font-3d-forest leading-none"
+              className="font-display text-[44px] font-semibold text-[#113525] font-3d-forest leading-none"
             >
               {weddingConfig.couple.brideFirstName}
             </Animated3DText>
-
-            <div className="pointer-events-none absolute -bottom-3 -left-5 opacity-75">
-              <BotanicalZariSprig className="w-20 h-20" variant="groom" />
-            </div>
-            <div className="pointer-events-none absolute -bottom-3 -right-5 opacity-75">
-              <BotanicalZariSprig className="w-20 h-20" variant="bride" flip />
-            </div>
           </div>
+        </div>
+
+        {/* Bespoke Faceless Seated Bride & Groom Arch Artwork Blended into Ivory Base */}
+        <div className="relative z-10 -mt-1 w-full">
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-[#FAF5E8] via-[#FAF5E8]/65 to-transparent z-10" />
+          <img
+            src={nikahCoupleArchImg}
+            alt="Faceless illustration of Fatima in dusty-rose embroidered gown and slate-blue hijab and Owais in charcoal silver-blue bandhgala seated beside a white-rose floral arch"
+            className="block w-full aspect-[4/3] object-cover object-bottom"
+          />
         </div>
       </motion.div>
 

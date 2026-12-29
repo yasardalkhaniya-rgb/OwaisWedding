@@ -43,7 +43,7 @@ const ISLAMIC_QUOTES = [
 
 /**
  * Section 6 (Reference 00:54–00:59):
- * Best Compliments From Petiwala Family, Interactive Islamic Quotes & Duas,
+ * Best Compliments From Petiwala & Motiwala Families, Interactive Islamic Quotes & Duas,
  * Conditional Direct Family Contacts (No RSVP), & Anchored Ivory Mosque Skyline.
  */
 export const ClosingSection: React.FC = () => {
@@ -82,7 +82,7 @@ export const ClosingSection: React.FC = () => {
               Mushtaq &amp; Nazma Petiwala
             </p>
             <p className="text-xs font-medium text-[#225C42]">
-              Petiwala Family, Relatives &amp; Friends
+              Petiwala & Motiwala Families, Relatives &amp; Friends
             </p>
           </Animated3DText>
 
@@ -157,11 +157,10 @@ export const ClosingSection: React.FC = () => {
                   key={q.id}
                   type="button"
                   onClick={() => setQuoteIdx(idx)}
-                  className={`rounded-full px-1.5 py-1 text-[10px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
-                    quoteIdx === idx
+                  className={`rounded-full px-1.5 py-1 text-[10px] font-medium whitespace-nowrap transition-colors cursor-pointer ${quoteIdx === idx
                       ? "bg-[#113525] text-[#FAF6EB] font-semibold"
                       : "text-[#225C42] hover:text-[#113525]"
-                  }`}
+                    }`}
                 >
                   {q.label}
                 </button>
