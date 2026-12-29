@@ -9,8 +9,9 @@ import {
 } from "./ornaments/IslamicOrnaments";
 import { WavyScrollDivider } from "./ornaments/Typography3D";
 import {
+  FadeBlurInOut,
   FlyingElement,
-  SAFE_VIEWPORT,
+  REPLAY_VIEWPORT,
   SILK_EASE,
   ScriptInkReveal,
   StaggerLineItem,
@@ -24,10 +25,10 @@ interface CeremoniesShowcaseSectionProps {
 }
 
 /**
- * The Nikah (Left-gliding Great Vibes title + Left-staggered lines on Warm Ivory) &
- * Dawat-e-Walima (Right-gliding Champagne Gold Great Vibes title + Right-staggered lines on Dark Emerald).
- * Cards themselves remain statically grounded at opacity: 1 while headings, lanterns, text lines,
- * and artwork animate in with SAFE_VIEWPORT — guaranteeing tall cards never vanish during mobile scroll.
+ * The Nikah (Cream card) & Dawat-e-Walima (Dark Emerald card).
+ * Outer card shells remain permanently grounded at opacity: 1.
+ * All inner ornaments, titles, text staggers, images, and CTAs replay cleanly on
+ * both scroll-down and scroll-up via REPLAY_VIEWPORT.
  */
 export const CeremoniesShowcaseSection: React.FC<CeremoniesShowcaseSectionProps> = ({
   onJumpToVenue,
@@ -51,17 +52,17 @@ export const CeremoniesShowcaseSection: React.FC<CeremoniesShowcaseSectionProps>
             </FlyingElement>
           </div>
           <div className="pointer-events-none absolute -top-1 -right-1 z-10">
-            <FlyingElement from="top-right" delay={0.08}>
+            <FlyingElement from="top-right" delay={0.06}>
               <ForestDraperyCorner className="w-28 h-32" flip />
             </FlyingElement>
           </div>
           <div className="pointer-events-none absolute left-4 top-2 z-10">
-            <FlyingElement from="top-left" delay={0.14} pendulum>
+            <FlyingElement from="top-left" delay={0.1} pendulum>
               <HangingFanusLantern className="w-9 h-24" />
             </FlyingElement>
           </div>
           <div className="pointer-events-none absolute right-4 top-2 z-10">
-            <FlyingElement from="top-right" delay={0.18} pendulum>
+            <FlyingElement from="top-right" delay={0.14} pendulum>
               <HangingFanusLantern className="w-9 h-24" reverse />
             </FlyingElement>
           </div>
@@ -71,13 +72,16 @@ export const CeremoniesShowcaseSection: React.FC<CeremoniesShowcaseSectionProps>
           </div>
 
           <div className="relative z-20 pt-2 space-y-2.5">
-            <p className="font-sans text-[11px] font-medium tracking-[0.2em] uppercase text-[#9A7638]">
-              Owais&rsquo;s Nikah · Masjid Ceremony
-            </p>
+            <FadeBlurInOut direction="left">
+              <p className="font-sans text-[11px] font-medium tracking-[0.2em] uppercase text-[#9A7638]">
+                Owais&rsquo;s Nikah · Masjid Ceremony
+              </p>
+            </FadeBlurInOut>
 
             <ScriptInkReveal
               as="h2"
               direction="left"
+              delay={0.05}
               className="mx-auto inline-block px-4 py-1 font-script text-[46px] sm:text-[50px] leading-[1.24] gold-shimmer"
             >
               {nikah.label}
@@ -117,10 +121,10 @@ export const CeremoniesShowcaseSection: React.FC<CeremoniesShowcaseSectionProps>
             </StaggerTextLines>
 
             <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 24, scale: 0.97 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 24, scale: 0.96 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={SAFE_VIEWPORT}
-              transition={{ duration: 0.75, ease: SILK_EASE }}
+              viewport={REPLAY_VIEWPORT}
+              transition={{ duration: 0.7, ease: SILK_EASE }}
               className="pt-1 overflow-hidden rounded-[20px] border border-[#1A4A34]/35 shadow-md"
             >
               <img
@@ -130,7 +134,7 @@ export const CeremoniesShowcaseSection: React.FC<CeremoniesShowcaseSectionProps>
               />
             </motion.div>
 
-            <div className="pt-2">
+            <FadeBlurInOut direction="up" delay={0.08} className="pt-2">
               <button
                 type="button"
                 onClick={() => onJumpToVenue("nikah")}
@@ -139,7 +143,7 @@ export const CeremoniesShowcaseSection: React.FC<CeremoniesShowcaseSectionProps>
                 <MapPin className="w-3.5 h-3.5 text-[#E6C682]" />
                 <span>View Venue &amp; Map</span>
               </button>
-            </div>
+            </FadeBlurInOut>
           </div>
         </article>
       </div>
@@ -153,12 +157,12 @@ export const CeremoniesShowcaseSection: React.FC<CeremoniesShowcaseSectionProps>
           <div className="pointer-events-none absolute inset-2.5 rounded-[20px] border border-[#FBF8F1]/20" />
 
           <div className="pointer-events-none absolute left-4 top-2 z-10">
-            <FlyingElement from="top-left" delay={0.1} pendulum>
+            <FlyingElement from="top-left" delay={0.06} pendulum>
               <HangingFanusLantern className="w-9 h-24" />
             </FlyingElement>
           </div>
           <div className="pointer-events-none absolute right-4 top-2 z-10">
-            <FlyingElement from="top-right" delay={0.15} pendulum>
+            <FlyingElement from="top-right" delay={0.12} pendulum>
               <HangingFanusLantern className="w-9 h-24" reverse />
             </FlyingElement>
           </div>
@@ -168,13 +172,16 @@ export const CeremoniesShowcaseSection: React.FC<CeremoniesShowcaseSectionProps>
           </div>
 
           <div className="relative z-20 pt-2 space-y-2.5">
-            <p className="font-sans text-[11px] font-medium tracking-[0.2em] uppercase text-[#E6C682]">
-              {walima.subtitle}
-            </p>
+            <FadeBlurInOut direction="right">
+              <p className="font-sans text-[11px] font-medium tracking-[0.2em] uppercase text-[#E6C682]">
+                {walima.subtitle}
+              </p>
+            </FadeBlurInOut>
 
             <ScriptInkReveal
               as="h2"
               direction="right"
+              delay={0.05}
               className="mx-auto inline-block px-4 py-1 font-script text-[44px] sm:text-[48px] leading-[1.24] gold-shimmer-ivory"
             >
               {walima.label}
@@ -214,10 +221,10 @@ export const CeremoniesShowcaseSection: React.FC<CeremoniesShowcaseSectionProps>
             </StaggerTextLines>
 
             <motion.div
-              initial={shouldReduceMotion ? false : { opacity: 0, y: 24, scale: 0.97 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 24, scale: 0.96 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={SAFE_VIEWPORT}
-              transition={{ duration: 0.75, ease: SILK_EASE }}
+              viewport={REPLAY_VIEWPORT}
+              transition={{ duration: 0.7, ease: SILK_EASE }}
               className="pt-1 overflow-hidden rounded-[20px] border border-[#E6C682]/60 shadow-lg"
             >
               <img
@@ -227,7 +234,7 @@ export const CeremoniesShowcaseSection: React.FC<CeremoniesShowcaseSectionProps>
               />
             </motion.div>
 
-            <div className="pt-2">
+            <FadeBlurInOut direction="up" delay={0.08} className="pt-2">
               <button
                 type="button"
                 onClick={() => onJumpToVenue("walima")}
@@ -236,7 +243,7 @@ export const CeremoniesShowcaseSection: React.FC<CeremoniesShowcaseSectionProps>
                 <MapPin className="w-3.5 h-3.5" />
                 <span>View Venue &amp; Map</span>
               </button>
-            </div>
+            </FadeBlurInOut>
           </div>
         </article>
       </div>

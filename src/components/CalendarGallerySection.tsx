@@ -9,8 +9,9 @@ import {
   MughalScallopedArch,
 } from "./ornaments/IslamicOrnaments";
 import {
+  FadeBlurInOut,
   FlyingElement,
-  SAFE_VIEWPORT,
+  REPLAY_VIEWPORT,
   SILK_EASE,
   ScriptInkReveal,
 } from "./MotionPrimitives";
@@ -20,11 +21,9 @@ interface CalendarGallerySectionProps {
 }
 
 /**
- * Save the Date — Spacious January 2027 Calendar arranged above The Nikah.
- * - "Save the Date" script heading glides in visibly (#113D2E solid + gold-shimmer glow).
- * - Calendar days wave-stagger in; 10 & 11 badges pulse softly with antique gold rings.
- * - Clicking date 10 or 11 previews the summary in place and focuses/enlarges/heartbeats
- *   the matching medallion below; clicking a medallion scrolls cleanly to the ceremony card.
+ * Save the Date — Outer card grounded permanently at opacity: 1.
+ * Heading, curtains, lanterns, calendar days wave, summary, and flying medallions
+ * all replay cleanly on scroll-down AND scroll-up via REPLAY_VIEWPORT.
  */
 export const CalendarGallerySection: React.FC<CalendarGallerySectionProps> = ({
   onJumpToCeremony,
@@ -81,27 +80,27 @@ export const CalendarGallerySection: React.FC<CalendarGallerySectionProps> = ({
           </FlyingElement>
         </div>
         <div className="pointer-events-none absolute -top-1 -right-1 z-10">
-          <FlyingElement from="top-right" delay={0.08}>
+          <FlyingElement from="top-right" delay={0.06}>
             <ForestDraperyCorner className="w-28 h-32" flip />
           </FlyingElement>
         </div>
         <div className="pointer-events-none absolute left-4 top-2 z-10">
-          <FlyingElement from="top-left" delay={0.12} pendulum>
+          <FlyingElement from="top-left" delay={0.1} pendulum>
             <HangingFanusLantern className="w-9 h-24" />
           </FlyingElement>
         </div>
         <div className="pointer-events-none absolute right-4 top-2 z-10">
-          <FlyingElement from="top-right" delay={0.16} pendulum>
+          <FlyingElement from="top-right" delay={0.14} pendulum>
             <HangingFanusLantern className="w-9 h-24" reverse />
           </FlyingElement>
         </div>
         <div className="pointer-events-none absolute -bottom-7 -left-8 opacity-45">
-          <FlyingElement from="bottom-left" delay={0.1}>
+          <FlyingElement from="bottom-left" delay={0.08}>
             <BotanicalZariSprig className="w-24 h-24" variant="groom" />
           </FlyingElement>
         </div>
         <div className="pointer-events-none absolute -bottom-7 -right-8 opacity-45">
-          <FlyingElement from="bottom-right" delay={0.14}>
+          <FlyingElement from="bottom-right" delay={0.12}>
             <BotanicalZariSprig className="w-24 h-24" variant="bride" flip />
           </FlyingElement>
         </div>
@@ -119,12 +118,14 @@ export const CalendarGallerySection: React.FC<CalendarGallerySectionProps> = ({
           >
             Save the Date
           </ScriptInkReveal>
-          <p className="mt-1 font-serif italic text-[17px] tracking-wide text-[#225C42]">
-            A celebration of love awaits
-          </p>
-          <p className="mt-3 font-sans text-[13px] font-semibold tracking-[0.22em] uppercase text-[#113D2E]">
-            January 2027
-          </p>
+          <FadeBlurInOut direction="up" delay={0.08}>
+            <p className="mt-1 font-serif italic text-[17px] tracking-wide text-[#225C42]">
+              A celebration of love awaits
+            </p>
+            <p className="mt-3 font-sans text-[13px] font-semibold tracking-[0.22em] uppercase text-[#113D2E]">
+              January 2027
+            </p>
+          </FadeBlurInOut>
         </div>
 
         {/* Wave-Staggered Calendar Grid */}
@@ -148,8 +149,8 @@ export const CalendarGallerySection: React.FC<CalendarGallerySectionProps> = ({
                     type="button"
                     initial={shouldReduceMotion ? false : { scale: 0.72, opacity: 0 }}
                     whileInView={{ scale: 1, opacity: 1 }}
-                    viewport={SAFE_VIEWPORT}
-                    transition={{ duration: 0.35, ease: SILK_EASE, delay: idx * 0.015 }}
+                    viewport={REPLAY_VIEWPORT}
+                    transition={{ duration: 0.3, ease: SILK_EASE, delay: idx * 0.01 }}
                     whileTap={{ scale: 0.9 }}
                     onClick={() => handleDateClick(isNikah ? "nikah" : "walima")}
                     aria-pressed={isSelected}
@@ -192,8 +193,8 @@ export const CalendarGallerySection: React.FC<CalendarGallerySectionProps> = ({
                   key={day}
                   initial={shouldReduceMotion ? false : { scale: 0.8, opacity: 0 }}
                   whileInView={{ scale: 1, opacity: 1 }}
-                  viewport={SAFE_VIEWPORT}
-                  transition={{ duration: 0.3, ease: SILK_EASE, delay: idx * 0.015 }}
+                  viewport={REPLAY_VIEWPORT}
+                  transition={{ duration: 0.28, ease: SILK_EASE, delay: idx * 0.01 }}
                   className="flex h-9 items-center justify-center font-serif text-[14.5px] font-medium text-[#1A4A34]/90"
                 >
                   {day}
@@ -204,7 +205,7 @@ export const CalendarGallerySection: React.FC<CalendarGallerySectionProps> = ({
         </div>
 
         {/* Selected Date Summary + Closing Invite Line */}
-        <div className="relative z-20 pt-3.5 space-y-2">
+        <FadeBlurInOut direction="up" delay={0.1} className="relative z-20 pt-3.5 space-y-2">
           <div className="mx-auto max-w-[290px] rounded-2xl border border-[#1A4A34]/25 bg-[#FAF6EB] px-4 py-2.5">
             <p className="font-sans text-[10.5px] font-semibold tracking-[0.2em] uppercase text-[#9A7638]">
               {activeEvent.label} · {activeEvent.calendarDay}th January 2027
@@ -220,7 +221,7 @@ export const CalendarGallerySection: React.FC<CalendarGallerySectionProps> = ({
           <p className="pt-1 font-serif italic text-[17px] text-[#1A4A34]">
             We look forward to celebrating with you
           </p>
-        </div>
+        </FadeBlurInOut>
 
         {/* The Nikah & Dawat-e-Walima Medallions Flying Up With Staggered Spring */}
         <div className="relative z-20 pt-5">
@@ -230,10 +231,10 @@ export const CalendarGallerySection: React.FC<CalendarGallerySectionProps> = ({
               ref={nikahMedallionRef}
               type="button"
               data-focused-medallion={isNikahFocused ? "true" : "false"}
-              initial={shouldReduceMotion ? false : { y: 36, opacity: 0, scale: 0.85 }}
+              initial={shouldReduceMotion ? false : { y: 34, opacity: 0, scale: 0.85 }}
               whileInView={{ y: 0, opacity: 1, scale: 1 }}
-              viewport={SAFE_VIEWPORT}
-              transition={{ type: "spring", stiffness: 220, damping: 18, delay: 0.1 }}
+              viewport={REPLAY_VIEWPORT}
+              transition={{ type: "spring", stiffness: 220, damping: 18, delay: 0.08 }}
               whileHover={shouldReduceMotion ? undefined : { y: -3 }}
               whileTap={{ scale: 0.94 }}
               onClick={() => handleMedallionClick("nikah")}
@@ -302,10 +303,10 @@ export const CalendarGallerySection: React.FC<CalendarGallerySectionProps> = ({
               ref={walimaMedallionRef}
               type="button"
               data-focused-medallion={isWalimaFocused ? "true" : "false"}
-              initial={shouldReduceMotion ? false : { y: 36, opacity: 0, scale: 0.85 }}
+              initial={shouldReduceMotion ? false : { y: 34, opacity: 0, scale: 0.85 }}
               whileInView={{ y: 0, opacity: 1, scale: 1 }}
-              viewport={SAFE_VIEWPORT}
-              transition={{ type: "spring", stiffness: 220, damping: 18, delay: 0.22 }}
+              viewport={REPLAY_VIEWPORT}
+              transition={{ type: "spring", stiffness: 220, damping: 18, delay: 0.18 }}
               whileHover={shouldReduceMotion ? undefined : { y: -3 }}
               whileTap={{ scale: 0.94 }}
               onClick={() => handleMedallionClick("walima")}

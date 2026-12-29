@@ -11,6 +11,8 @@ import {
 import {
   FadeBlurInOut,
   FlyingElement,
+  REPLAY_VIEWPORT,
+  SILK_EASE,
   ScriptInkReveal,
   StaggerLineItem,
   StaggerTextLines,
@@ -62,6 +64,10 @@ function computeCountdown(): TimeRemaining {
   };
 }
 
+/**
+ * Hero Section: every element uses REPLAY_VIEWPORT so scrolling back up
+ * to the top cleanly replays the Hero typography, sprays, countdown, and mosque skyline.
+ */
 export const HeroSection: React.FC<HeroSectionProps> = ({ gateOpen, onScrollNext }) => {
   const [countdown, setCountdown] = useState<TimeRemaining>(computeCountdown);
   const shouldReduceMotion = useReducedMotion();
@@ -79,26 +85,30 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ gateOpen, onScrollNext
       aria-label="Sacred Opening Verse, Union Invitation, and Live Countdown"
       className="relative min-h-[96svh] flex flex-col justify-between px-6 sm:px-8 pt-14 pb-0 text-center text-[#102F21] overflow-x-clip"
     >
-      {/* Top Scalloped Arch & Flying Corner Botanical Sprays */}
+      {/* Top Scalloped Arch & Flying Corner Botanical Sprays (replay on scroll up) */}
       <div className="pointer-events-none absolute inset-x-6 top-3 opacity-75">
         <MughalScallopedArch className="w-full h-11" strokeColor="#9A7638" />
       </div>
       <div className="pointer-events-none absolute -top-2 -left-4 opacity-80">
-        <FlyingElement from="top-left" immediate={gateOpen} delay={0.1}>
-          <BotanicalZariSprig className="w-32 h-32" variant="groom" />
-        </FlyingElement>
+        {gateOpen && (
+          <FlyingElement from="top-left" delay={0.05}>
+            <BotanicalZariSprig className="w-32 h-32" variant="groom" />
+          </FlyingElement>
+        )}
       </div>
       <div className="pointer-events-none absolute -top-2 -right-4 opacity-80">
-        <FlyingElement from="top-right" immediate={gateOpen} delay={0.15}>
-          <BotanicalZariSprig className="w-32 h-32" variant="bride" flip />
-        </FlyingElement>
+        {gateOpen && (
+          <FlyingElement from="top-right" delay={0.1}>
+            <BotanicalZariSprig className="w-32 h-32" variant="bride" flip />
+          </FlyingElement>
+        )}
       </div>
 
       {/* Main Opening Quran & Invitation Typography */}
       <div className="relative z-20 my-auto pt-4 space-y-3.5">
         {gateOpen && (
           <>
-            <StaggerTextLines immediate className="space-y-2.5">
+            <StaggerTextLines className="space-y-2.5">
               <StaggerLineItem>
                 <p
                   dir="rtl"
@@ -134,15 +144,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ gateOpen, onScrollNext
             <ScriptInkReveal
               as="h1"
               direction="up"
-              delay={0.32}
-              immediate
+              delay={0.16}
               className="mx-auto max-w-[330px] px-2 py-1 font-script text-[36px] sm:text-[40px] leading-[1.32] gold-shimmer"
             >
               {weddingConfig.verses.unionHeadline}
             </ScriptInkReveal>
 
             {/* Page-1 Live Countdown */}
-            <FadeBlurInOut direction="up" delay={0.42} immediate className="pt-1">
+            <FadeBlurInOut direction="up" delay={0.22} className="pt-1">
               <p className="font-sans text-[11px] font-semibold tracking-[0.2em] uppercase text-[#1A4A34]">
                 {countdown.phase === "mubarak"
                   ? "BarakAllahu Lakuma"
@@ -194,19 +203,32 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ gateOpen, onScrollNext
         )}
       </div>
 
-      {/* Anchored Ivory & Forest Gold Mosque Skyline */}
+      {/* Anchored Ivory & Forest Gold Mosque Skyline (replays cleanly on scroll up/down) */}
       <div className="relative z-10 -mx-6 sm:-mx-8 mt-2 pointer-events-none">
         <div className="pointer-events-none absolute bottom-0 -left-4 opacity-70">
-          <FlyingElement from="bottom-left" immediate={gateOpen} delay={0.2}>
-            <BotanicalZariSprig className="w-28 h-28" variant="groom" />
-          </FlyingElement>
+          {gateOpen && (
+            <FlyingElement from="bottom-left" delay={0.12}>
+              <BotanicalZariSprig className="w-28 h-28" variant="groom" />
+            </FlyingElement>
+          )}
         </div>
         <div className="pointer-events-none absolute bottom-0 -right-4 opacity-70">
-          <FlyingElement from="bottom-right" immediate={gateOpen} delay={0.25}>
-            <BotanicalZariSprig className="w-28 h-28" variant="bride" flip />
-          </FlyingElement>
+          {gateOpen && (
+            <FlyingElement from="bottom-right" delay={0.16}>
+              <BotanicalZariSprig className="w-28 h-28" variant="bride" flip />
+            </FlyingElement>
+          )}
         </div>
-        <IvoryMosqueSkyline className="w-full h-32 sm:h-36 opacity-95" />
+        {gateOpen && (
+          <motion.div
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={REPLAY_VIEWPORT}
+            transition={{ duration: 0.72, ease: SILK_EASE }}
+          >
+            <IvoryMosqueSkyline className="w-full h-32 sm:h-36 opacity-95" />
+          </motion.div>
+        )}
       </div>
     </section>
   );

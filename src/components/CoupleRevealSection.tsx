@@ -13,7 +13,7 @@ import { WavyScrollDivider } from "./ornaments/Typography3D";
 import {
   FadeBlurInOut,
   FlyingElement,
-  SAFE_VIEWPORT,
+  REPLAY_VIEWPORT,
   SILK_EASE,
   ScriptInkReveal,
   SlideInFromSide,
@@ -24,10 +24,9 @@ import nikahCoupleArchImg from "../assets/nikah-couple-arch.jpg";
 
 /**
  * Sections 2 & 3:
- * 1) Couple Archway Card: Owais flies from Left, & springs at center, Fatima flies from Right,
- *    and crimson/ivory Nikah archway illustration rises smoothly below.
- * 2) Formal Family Invitation Card: Owais + parents glide from Left, Fatima + parents glide from Right.
- * No nested parent whileInView wrappers so tall cards never stall or disappear on mobile.
+ * Outer card shells remain grounded and permanently visible (`opacity: 1`).
+ * Every inner ornament, heading, text block, and image animates individually with REPLAY_VIEWPORT
+ * so scrolling down AND scrolling back up replays cleanly with zero flicker.
  */
 export const CoupleRevealSection: React.FC = () => {
   const shouldReduceMotion = useReducedMotion();
@@ -45,22 +44,22 @@ export const CoupleRevealSection: React.FC = () => {
 
         {/* Draped Forest Green Silk Valances & Pendulum Lanterns */}
         <div className="pointer-events-none absolute -top-1 -left-1 z-10">
-          <FlyingElement from="top-left" delay={0.05}>
+          <FlyingElement from="top-left" delay={0.04}>
             <ForestDraperyCorner className="w-28 h-32" />
           </FlyingElement>
         </div>
         <div className="pointer-events-none absolute -top-1 -right-1 z-10">
-          <FlyingElement from="top-right" delay={0.1}>
+          <FlyingElement from="top-right" delay={0.08}>
             <ForestDraperyCorner className="w-28 h-32" flip />
           </FlyingElement>
         </div>
         <div className="pointer-events-none absolute left-4 top-2 z-10">
-          <FlyingElement from="top-left" delay={0.15} pendulum>
+          <FlyingElement from="top-left" delay={0.12} pendulum>
             <HangingFanusLantern className="w-9 h-24" />
           </FlyingElement>
         </div>
         <div className="pointer-events-none absolute right-4 top-2 z-10">
-          <FlyingElement from="top-right" delay={0.2} pendulum>
+          <FlyingElement from="top-right" delay={0.16} pendulum>
             <HangingFanusLantern className="w-9 h-24" reverse />
           </FlyingElement>
         </div>
@@ -93,18 +92,24 @@ export const CoupleRevealSection: React.FC = () => {
             </StaggerLineItem>
           </StaggerTextLines>
 
-          <div className="mx-auto flex justify-center py-0.5">
+          <motion.div
+            initial={shouldReduceMotion ? false : { scale: 0.72, opacity: 0 }}
+            whileInView={{ scale: 1, opacity: 1 }}
+            viewport={REPLAY_VIEWPORT}
+            transition={{ duration: 0.55, ease: SILK_EASE }}
+            className="mx-auto flex justify-center py-0.5"
+          >
             <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#9A7638] bg-[#113D2E] shadow-md">
               <BandhgalaClaspSeal className="w-6 h-6" />
             </div>
-          </div>
+          </motion.div>
 
           {/* Alternating Left / Center / Right Entrances in High-Contrast Great Vibes */}
           <div className="pt-0.5 space-y-0.5">
             <ScriptInkReveal
               as="h2"
               direction="left"
-              delay={0.05}
+              delay={0.04}
               className="mx-auto inline-block px-4 py-1 font-script text-[54px] sm:text-[60px] leading-[1.24] gold-shimmer"
             >
               {weddingConfig.couple.groomFirstName}
@@ -113,8 +118,8 @@ export const CoupleRevealSection: React.FC = () => {
             <motion.p
               initial={shouldReduceMotion ? false : { scale: 0.6, opacity: 0 }}
               whileInView={{ scale: 1, opacity: 1 }}
-              viewport={SAFE_VIEWPORT}
-              transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.2 }}
+              viewport={REPLAY_VIEWPORT}
+              transition={{ type: "spring", stiffness: 260, damping: 16, delay: 0.14 }}
               className="font-script text-[34px] leading-none text-[#9A7638]"
             >
               &amp;
@@ -123,7 +128,7 @@ export const CoupleRevealSection: React.FC = () => {
             <ScriptInkReveal
               as="h2"
               direction="right"
-              delay={0.3}
+              delay={0.22}
               className="mx-auto inline-block px-4 py-1 font-script text-[54px] sm:text-[60px] leading-[1.24] text-[#113D2E] script-shadow-forest"
             >
               {weddingConfig.couple.brideFirstName}
@@ -133,10 +138,10 @@ export const CoupleRevealSection: React.FC = () => {
 
         {/* Bespoke Faceless Seated Bride & Groom Arch Artwork Rising Below */}
         <motion.div
-          initial={shouldReduceMotion ? false : { opacity: 0, y: 35, scale: 0.96 }}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 28, scale: 0.96 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={SAFE_VIEWPORT}
-          transition={{ duration: 0.85, ease: SILK_EASE, delay: 0.15 }}
+          viewport={REPLAY_VIEWPORT}
+          transition={{ duration: 0.72, ease: SILK_EASE, delay: 0.08 }}
           className="relative z-10 -mt-1 w-full"
         >
           <div className="pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-[#FAF5E8] via-[#FAF5E8]/65 to-transparent z-10" />
@@ -158,17 +163,17 @@ export const CoupleRevealSection: React.FC = () => {
           </FlyingElement>
         </div>
         <div className="pointer-events-none absolute -top-5 -right-6 opacity-55">
-          <FlyingElement from="top-right" delay={0.08}>
+          <FlyingElement from="top-right" delay={0.06}>
             <BotanicalZariSprig className="w-24 h-24" variant="bride" flip />
           </FlyingElement>
         </div>
         <div className="pointer-events-none absolute -bottom-7 -left-7 opacity-40 rotate-12">
-          <FlyingElement from="bottom-left" delay={0.12}>
+          <FlyingElement from="bottom-left" delay={0.08}>
             <BotanicalZariSprig className="w-20 h-20" variant="bride" />
           </FlyingElement>
         </div>
         <div className="pointer-events-none absolute -bottom-7 -right-7 opacity-40 -rotate-12">
-          <FlyingElement from="bottom-right" delay={0.16}>
+          <FlyingElement from="bottom-right" delay={0.12}>
             <BotanicalZariSprig className="w-20 h-20" variant="groom" flip />
           </FlyingElement>
         </div>
@@ -203,7 +208,7 @@ export const CoupleRevealSection: React.FC = () => {
           </StaggerTextLines>
 
           {/* Groom & Parents Slide In From Left */}
-          <SlideInFromSide direction="left" delay={0.08} className="pt-1">
+          <SlideInFromSide direction="left" delay={0.06} className="pt-1">
             <h3 className="mx-auto inline-block px-3 py-0.5 font-script text-[48px] leading-[1.22] gold-shimmer">
               {weddingConfig.couple.groomFirstName}
             </h3>
@@ -218,8 +223,8 @@ export const CoupleRevealSection: React.FC = () => {
           <motion.div
             initial={shouldReduceMotion ? false : { scale: 0.75, opacity: 0 }}
             whileInView={{ scale: 1, opacity: 1 }}
-            viewport={SAFE_VIEWPORT}
-            transition={{ duration: 0.5, ease: SILK_EASE, delay: 0.2 }}
+            viewport={REPLAY_VIEWPORT}
+            transition={{ duration: 0.5, ease: SILK_EASE, delay: 0.14 }}
             className="flex items-center justify-center gap-3 py-1"
           >
             <span className="h-px w-10 bg-[#9A7638]/60" />
@@ -230,7 +235,7 @@ export const CoupleRevealSection: React.FC = () => {
           </motion.div>
 
           {/* Bride & Parents Slide In From Right */}
-          <SlideInFromSide direction="right" delay={0.14}>
+          <SlideInFromSide direction="right" delay={0.1}>
             <h3 className="mx-auto inline-block px-3 py-0.5 font-script text-[48px] leading-[1.22] text-[#113D2E] script-shadow-forest">
               {weddingConfig.couple.brideFirstName}
             </h3>
@@ -246,7 +251,7 @@ export const CoupleRevealSection: React.FC = () => {
             <JaaliDivider />
           </div>
 
-          <FadeBlurInOut direction="up" delay={0.18}>
+          <FadeBlurInOut direction="up" delay={0.12}>
             <p className="mx-auto max-w-[295px] font-serif text-[14px] leading-relaxed text-[#2D5542]">
               {weddingConfig.verses.hostSalutation}
             </p>

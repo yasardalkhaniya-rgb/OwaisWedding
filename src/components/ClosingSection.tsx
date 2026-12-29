@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Phone } from "lucide-react";
 import { weddingConfig } from "../data/weddingConfig";
 import { isPlaceholderPhone, sanitizeDialNumber } from "../utils/contacts";
@@ -11,6 +11,8 @@ import {
 import {
   FadeBlurInOut,
   FlyingElement,
+  REPLAY_VIEWPORT,
+  SILK_EASE,
   ScriptInkReveal,
   StaggerLineItem,
   StaggerTextLines,
@@ -49,10 +51,11 @@ const ISLAMIC_QUOTES = [
 
 /**
  * Best Compliments From Petiwala & Motiwala Families, Interactive Islamic Quotes & Duas
- * (using AnimatePresence mode="wait" side-glide crossfade), & Ivory Mosque Skyline.
+ * (replays smoothly on scroll down & scroll up via REPLAY_VIEWPORT), & Ivory Mosque Skyline.
  */
 export const ClosingSection: React.FC = () => {
   const [quoteIdx, setQuoteIdx] = useState(0);
+  const shouldReduceMotion = useReducedMotion();
   const hasElders = weddingConfig.compliments.elders.length > 0;
   const hasSiblings = weddingConfig.compliments.siblingsAndFriends.length > 0;
   const realContacts = weddingConfig.contacts.filter((c) => !isPlaceholderPhone(c.phone));
@@ -72,7 +75,7 @@ export const ClosingSection: React.FC = () => {
           </FlyingElement>
         </div>
         <div className="pointer-events-none absolute -top-6 -right-7 opacity-48">
-          <FlyingElement from="top-right" delay={0.08}>
+          <FlyingElement from="top-right" delay={0.06}>
             <BotanicalZariSprig className="w-24 h-24" variant="bride" flip />
           </FlyingElement>
         </div>
@@ -80,12 +83,15 @@ export const ClosingSection: React.FC = () => {
         <div className="relative z-20 px-5 space-y-4">
           {/* Best Compliments Block */}
           <div className="space-y-1.5">
-            <p className="font-sans text-[11px] font-medium tracking-[0.2em] uppercase text-[#9A7638]">
-              With Love &amp; Warmth
-            </p>
+            <FadeBlurInOut direction="up">
+              <p className="font-sans text-[11px] font-medium tracking-[0.2em] uppercase text-[#9A7638]">
+                With Love &amp; Warmth
+              </p>
+            </FadeBlurInOut>
             <ScriptInkReveal
               as="h2"
               direction="up"
+              delay={0.05}
               className="mx-auto inline-block px-3 py-1 font-script text-[36px] sm:text-[40px] leading-[1.25] gold-shimmer"
             >
               Best Compliments From
@@ -157,11 +163,13 @@ export const ClosingSection: React.FC = () => {
 
           <JaaliDivider />
 
-          {/* Interactive Islamic Quotes & Duas Selector with Horizontal Glide Crossfade */}
+          {/* Interactive Islamic Quotes & Duas Selector */}
           <div className="space-y-3">
-            <p className="font-sans text-[11px] font-medium tracking-[0.2em] uppercase text-[#9A7638]">
-              Islamic Quotes &amp; Duas
-            </p>
+            <FadeBlurInOut direction="up">
+              <p className="font-sans text-[11px] font-medium tracking-[0.2em] uppercase text-[#9A7638]">
+                Islamic Quotes &amp; Duas
+              </p>
+            </FadeBlurInOut>
 
             <div className="grid grid-cols-4 gap-1 rounded-full border border-[#1A4A34]/25 bg-[#FAF6EB] p-1">
               {ISLAMIC_QUOTES.map((q, idx) => (
@@ -207,9 +215,15 @@ export const ClosingSection: React.FC = () => {
         </div>
 
         {/* Bottom Ivory Mosque Skyline */}
-        <div className="relative z-10 mt-3 pointer-events-none">
+        <motion.div
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={REPLAY_VIEWPORT}
+          transition={{ duration: 0.72, ease: SILK_EASE }}
+          className="relative z-10 mt-3 pointer-events-none"
+        >
           <IvoryMosqueSkyline className="w-full h-28 sm:h-32 opacity-95" />
-        </div>
+        </motion.div>
       </div>
     </section>
   );

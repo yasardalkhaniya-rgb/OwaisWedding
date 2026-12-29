@@ -4,14 +4,15 @@ import { motion, useReducedMotion, type Variants } from "framer-motion";
 export const SILK_EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
- * Mobile-safe viewport configuration:
- * - once: true guarantees elements never disappear or blink to blank during fast scrolling.
- * - amount: "some" guarantees tall mobile cards always trigger immediately on entry.
+ * Bidirectional viewport configuration:
+ * - once: false replays every entrance cleanly when scrolling down OR scrolling back up.
+ * - amount: "some" prevents tall mobile cards/elements from stalling invisible.
+ * - minimal negative bottom margin avoids premature exits at viewport edges.
  */
-export const SAFE_VIEWPORT = {
-  once: true,
-  amount: 0.1,
-  margin: "0px 0px -30px 0px",
+export const REPLAY_VIEWPORT = {
+  once: false,
+  amount: "some" as const,
+  margin: "0px 0px -10px 0px",
 };
 
 interface SlideInFromSideProps {
@@ -24,7 +25,7 @@ interface SlideInFromSideProps {
 }
 
 /**
- * Unmistakable side-gliding entrance (x: ±85 -> 0) using GPU transform + opacity only.
+ * Snappy bidirectional side-gliding entrance (x: ±75 -> 0) using GPU transform + opacity.
  */
 export const SlideInFromSide: React.FC<SlideInFromSideProps> = ({
   children,
@@ -35,7 +36,7 @@ export const SlideInFromSide: React.FC<SlideInFromSideProps> = ({
   immediate = false,
 }) => {
   const shouldReduceMotion = useReducedMotion();
-  const offsetX = direction === "left" ? -85 : 85;
+  const offsetX = direction === "left" ? -75 : 75;
 
   if (shouldReduceMotion) {
     return (
@@ -52,10 +53,10 @@ export const SlideInFromSide: React.FC<SlideInFromSideProps> = ({
       {...(immediate
         ? { animate: { x: 0, opacity: 1 } }
         : {
-          whileInView: { x: 0, opacity: 1 },
-          viewport: SAFE_VIEWPORT,
-        })}
-      transition={{ duration: 0.85, ease: SILK_EASE, delay }}
+            whileInView: { x: 0, opacity: 1 },
+            viewport: REPLAY_VIEWPORT,
+          })}
+      transition={{ duration: 0.72, ease: SILK_EASE, delay }}
       style={{ willChange: "transform, opacity" }}
       className={className}
     >
@@ -74,9 +75,8 @@ interface ScriptInkRevealProps {
 }
 
 /**
- * Smooth flying / gliding reveal for Great Vibes calligraphy headings.
- * NEVER uses clipPath, filter: blur(), or transparent text fills so headings
- * remain 100% solid and visible across mobile Chromium & Safari.
+ * Snappy flying / gliding reveal for Great Vibes calligraphy headings.
+ * Replays cleanly on both scroll-down and scroll-up without clipPath or blur.
  */
 export const ScriptInkReveal: React.FC<ScriptInkRevealProps> = ({
   children,
@@ -94,8 +94,8 @@ export const ScriptInkReveal: React.FC<ScriptInkRevealProps> = ({
     return <PlainTag className={className}>{children}</PlainTag>;
   }
 
-  const startX = direction === "left" ? -85 : direction === "right" ? 85 : 0;
-  const startY = direction === "up" ? 32 : 0;
+  const startX = direction === "left" ? -75 : direction === "right" ? 75 : 0;
+  const startY = direction === "up" ? 28 : 0;
 
   return (
     <MotionTag
@@ -107,23 +107,23 @@ export const ScriptInkReveal: React.FC<ScriptInkRevealProps> = ({
       }}
       {...(immediate
         ? {
-          animate: {
-            opacity: 1,
-            x: 0,
-            y: 0,
-            scale: 1,
-          },
-        }
+            animate: {
+              opacity: 1,
+              x: 0,
+              y: 0,
+              scale: 1,
+            },
+          }
         : {
-          whileInView: {
-            opacity: 1,
-            x: 0,
-            y: 0,
-            scale: 1,
-          },
-          viewport: SAFE_VIEWPORT,
-        })}
-      transition={{ duration: 0.9, ease: SILK_EASE, delay }}
+            whileInView: {
+              opacity: 1,
+              x: 0,
+              y: 0,
+              scale: 1,
+            },
+            viewport: REPLAY_VIEWPORT,
+          })}
+      transition={{ duration: 0.76, ease: SILK_EASE, delay }}
       style={{ willChange: "transform, opacity" }}
       className={className}
     >
@@ -141,8 +141,7 @@ interface FadeBlurInOutProps {
 }
 
 /**
- * GPU-accelerated fade + directional glide (with horizontal AnimatePresence crossfade support).
- * Never uses filter: blur() so mobile compositing stays crisp and reliable.
+ * Snappy GPU fade + directional glide (with AnimatePresence exit crossfade support).
  */
 export const FadeBlurInOut: React.FC<FadeBlurInOutProps> = ({
   children,
@@ -153,9 +152,9 @@ export const FadeBlurInOut: React.FC<FadeBlurInOutProps> = ({
 }) => {
   const shouldReduceMotion = useReducedMotion();
   const xStart = direction === "left" ? -30 : direction === "right" ? 30 : 0;
-  const yStart = direction === "up" ? 24 : direction === "down" ? -24 : 0;
+  const yStart = direction === "up" ? 22 : direction === "down" ? -22 : 0;
   const xExit = direction === "left" ? 30 : direction === "right" ? -30 : 0;
-  const yExit = direction === "left" || direction === "right" ? 0 : -14;
+  const yExit = direction === "left" || direction === "right" ? 0 : -12;
 
   if (shouldReduceMotion) {
     return <div className={className}>{children}</div>;
@@ -167,11 +166,11 @@ export const FadeBlurInOut: React.FC<FadeBlurInOutProps> = ({
       {...(immediate
         ? { animate: { opacity: 1, x: 0, y: 0 } }
         : {
-          whileInView: { opacity: 1, x: 0, y: 0 },
-          viewport: SAFE_VIEWPORT,
-        })}
+            whileInView: { opacity: 1, x: 0, y: 0 },
+            viewport: REPLAY_VIEWPORT,
+          })}
       exit={{ opacity: 0, x: xExit, y: yExit }}
-      transition={{ duration: 0.55, ease: SILK_EASE, delay }}
+      transition={{ duration: 0.65, ease: SILK_EASE, delay }}
       style={{ willChange: "transform, opacity" }}
       className={className}
     >
@@ -184,15 +183,14 @@ interface StaggerTextLinesProps {
   children: React.ReactNode;
   className?: string;
   immediate?: boolean;
-  fromSide?: "left" | "right" | "bottom";
 }
 
 const makeStaggerParentVariants = (): Variants => ({
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.12,
-      delayChildren: 0.08,
+      staggerChildren: 0.09,
+      delayChildren: 0.04,
     },
   },
 });
@@ -212,8 +210,8 @@ const makeStaggerChildVariants = (fromSide: "left" | "right" | "bottom"): Varian
 });
 
 /**
- * Orchestrates cascading text blocks cleanly (0.12s stagger per line).
- * Uses SAFE_VIEWPORT so tall cards never stall invisible.
+ * Orchestrates cascading StaggerLineItem children cleanly with REPLAY_VIEWPORT.
+ * Children use variants only (no nested whileInView).
  */
 export const StaggerTextLines: React.FC<StaggerTextLinesProps> = ({
   children,
@@ -233,9 +231,9 @@ export const StaggerTextLines: React.FC<StaggerTextLinesProps> = ({
       {...(immediate
         ? { animate: "visible" }
         : {
-          whileInView: "visible",
-          viewport: SAFE_VIEWPORT,
-        })}
+            whileInView: "visible",
+            viewport: REPLAY_VIEWPORT,
+          })}
       className={className}
     >
       {children}
@@ -276,7 +274,8 @@ const FLY_OFFSETS = {
 } as const;
 
 /**
- * Diagonal flying entrance resting into a smooth infinite float or pendulum lantern sway.
+ * Diagonal flying entrance resting into an idle float or pendulum lantern sway.
+ * Replays cleanly every time the element re-enters the viewport.
  */
 export const FlyingElement: React.FC<FlyingElementProps> = ({
   children,
@@ -299,10 +298,10 @@ export const FlyingElement: React.FC<FlyingElementProps> = ({
       {...(immediate
         ? { animate: { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1 } }
         : {
-          whileInView: { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1 },
-          viewport: SAFE_VIEWPORT,
-        })}
-      transition={{ duration: 0.85, ease: SILK_EASE, delay }}
+            whileInView: { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1 },
+            viewport: REPLAY_VIEWPORT,
+          })}
+      transition={{ duration: 0.75, ease: SILK_EASE, delay }}
       className={className}
     >
       <motion.div
@@ -361,27 +360,27 @@ export const AmbientFloatingPetals: React.FC = () => {
         const shapeStyle =
           p.kind === "petal"
             ? {
-              width: p.size,
-              height: p.size * 1.35,
-              borderRadius: "65% 35% 65% 35%",
-              background: "radial-gradient(circle at 30% 30%, #FFFDF8 0%, #EFE2C4 85%)",
-              boxShadow: "0 0 8px rgba(250,246,235,0.45)",
-            }
+                width: p.size,
+                height: p.size * 1.35,
+                borderRadius: "65% 35% 65% 35%",
+                background: "radial-gradient(circle at 30% 30%, #FFFDF8 0%, #EFE2C4 85%)",
+                boxShadow: "0 0 8px rgba(250,246,235,0.45)",
+              }
             : p.kind === "leaf"
               ? {
-                width: p.size * 0.85,
-                height: p.size * 1.5,
-                borderRadius: "0 85% 0 85%",
-                background: "linear-gradient(135deg, #3A7257 0%, #1F513A 100%)",
-                opacity: 0.65,
-              }
+                  width: p.size * 0.85,
+                  height: p.size * 1.5,
+                  borderRadius: "0 85% 0 85%",
+                  background: "linear-gradient(135deg, #3A7257 0%, #1F513A 100%)",
+                  opacity: 0.65,
+                }
               : {
-                width: p.size,
-                height: p.size,
-                borderRadius: "9999px",
-                background: "radial-gradient(circle at 35% 35%, #FFFDF7 0%, #D4B679 75%)",
-                boxShadow: "0 0 10px rgba(212,182,121,0.65)",
-              };
+                  width: p.size,
+                  height: p.size,
+                  borderRadius: "9999px",
+                  background: "radial-gradient(circle at 35% 35%, #FFFDF7 0%, #D4B679 75%)",
+                  boxShadow: "0 0 10px rgba(212,182,121,0.65)",
+                };
 
         return (
           <motion.span
