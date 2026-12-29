@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
-import { InvitationGate } from "./components/InvitationGate";
+import { OpeningReveal } from "./components/OpeningReveal";
 import { HeroSection } from "./components/HeroSection";
 import { CoupleRevealSection } from "./components/CoupleRevealSection";
 import { CalendarGallerySection } from "./components/CalendarGallerySection";
@@ -41,19 +41,21 @@ export const App: React.FC = () => {
     };
   }, [audioEnabled, gateOpen]);
 
-  const handleStartAudio = async () => {
+  const handleStartAudio = () => {
     if (!audioEnabled) {
-      const started = await ambientAudio.start();
-      setAudioEnabled(started);
+      void ambientAudio.start(800).then((started) => {
+        if (started) setAudioEnabled(true);
+      });
     }
   };
 
-  const handleEnterInvitation = async () => {
+  const handleEnterInvitation = () => {
     setGateOpen(true);
     window.scrollTo({ top: 0, behavior: "auto" });
     if (!audioEnabled && !ambientAudio.isPlaying()) {
-      const started = await ambientAudio.start();
-      setAudioEnabled(started);
+      void ambientAudio.start(800).then((started) => {
+        if (started) setAudioEnabled(true);
+      });
     }
   };
 
@@ -101,12 +103,12 @@ export const App: React.FC = () => {
         }}
       />
 
-      {/* Cinematic Forest Green Velvet & Ivory Ribbon Entry Cover */}
-      <InvitationGate
+      {/* 5-Stage Cinematic 3D Blooming Envelope & Curtain Archway Reveal */}
+      <OpeningReveal
         isOpen={gateOpen}
         audioEnabled={audioEnabled}
         onToggleAudio={handleToggleAudio}
-        onStartAudio={() => void handleStartAudio()}
+        onStartAudio={handleStartAudio}
         onEnter={handleEnterInvitation}
       />
 
