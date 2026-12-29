@@ -1,6 +1,7 @@
 import React from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { MughalKhatamRosette } from "./IslamicOrnaments";
+import { AmbientFloatingPetals } from "../MotionPrimitives";
 
 interface PearlOrb {
   id: number;
@@ -23,31 +24,24 @@ const GATE_PEARLS: PearlOrb[] = [
   { id: 7, left: "90%", size: 7, duration: 10.8, delay: 0.4, driftX: -15, color: "#FAF6EB", depthBlur: "blur-[0px]" },
 ];
 
-const SCROLL_PETALS: PearlOrb[] = [
-  { id: 1, left: "7%", size: 7, duration: 12, delay: 0, driftX: 14, color: "#225C42", depthBlur: "blur-[0px]" },
-  { id: 2, left: "21%", size: 5, duration: 14, delay: 1.8, driftX: -12, color: "#B8924A", depthBlur: "blur-[0.5px]" },
-  { id: 3, left: "38%", size: 6, duration: 13, delay: 3.2, driftX: 16, color: "#387156", depthBlur: "blur-[0px]" },
-  { id: 4, left: "58%", size: 5, duration: 15, delay: 0.9, driftX: -14, color: "#B8924A", depthBlur: "blur-[0.5px]" },
-  { id: 5, left: "76%", size: 8, duration: 11.5, delay: 2.4, driftX: 12, color: "#1A4A34", depthBlur: "blur-[0px]" },
-  { id: 6, left: "91%", size: 6, duration: 13.6, delay: 1.1, driftX: -15, color: "#C9A86A", depthBlur: "blur-[0px]" },
-];
-
 export const FloatingPearlOrbs: React.FC<{ tone?: "gate" | "scroll" }> = ({ tone = "gate" }) => {
   const shouldReduceMotion = useReducedMotion();
   if (shouldReduceMotion) return null;
 
-  const orbs = tone === "gate" ? GATE_PEARLS : SCROLL_PETALS;
+  if (tone === "scroll") {
+    return <AmbientFloatingPetals />;
+  }
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-10">
-      {orbs.map((orb) => (
+      {GATE_PEARLS.map((orb) => (
         <motion.span
           key={orb.id}
           initial={{ top: "94%", x: 0, opacity: 0, scale: 0.7 }}
           animate={{
             top: ["94%", "-8%"],
             x: [0, orb.driftX, -orb.driftX * 0.5, orb.driftX * 0.6],
-            opacity: tone === "gate" ? [0, 0.68, 0.5, 0] : [0, 0.32, 0.24, 0],
+            opacity: [0, 0.68, 0.5, 0],
             scale: [0.7, 1.05, 0.85],
           }}
           transition={{
@@ -60,10 +54,7 @@ export const FloatingPearlOrbs: React.FC<{ tone?: "gate" | "scroll" }> = ({ tone
             left: orb.left,
             width: orb.size,
             height: orb.size,
-            background:
-              tone === "gate"
-                ? `radial-gradient(circle at 32% 32%, #FFFFFF 0%, ${orb.color} 68%, rgba(255,255,255,0.2) 100%)`
-                : `radial-gradient(circle at 32% 32%, #FFFDF8 0%, ${orb.color} 72%, rgba(26,74,52,0.12) 100%)`,
+            background: `radial-gradient(circle at 32% 32%, #FFFFFF 0%, ${orb.color} 68%, rgba(255,255,255,0.2) 100%)`,
             boxShadow: `0 0 10px ${orb.color}55`,
           }}
           className={`absolute block rounded-full ${orb.depthBlur}`}
@@ -140,7 +131,7 @@ export const Atmospheric3DBackdrop: React.FC = () => {
         </svg>
       </div>
 
-      <FloatingPearlOrbs tone="scroll" />
+      <AmbientFloatingPetals />
     </div>
   );
 };

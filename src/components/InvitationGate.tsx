@@ -8,6 +8,7 @@ import {
   MughalKhatamRosette,
 } from "./ornaments/IslamicOrnaments";
 import { FloatingPearlOrbs } from "./ornaments/Atmospheric3DBackdrop";
+import { SILK_EASE } from "./MotionPrimitives";
 
 interface InvitationGateProps {
   isOpen: boolean;
@@ -48,7 +49,7 @@ export const InvitationGate: React.FC<InvitationGateProps> = ({
         <motion.div
           key="invitation-gate"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
+          exit={{ opacity: 0, transition: { duration: 0.55, ease: SILK_EASE } }}
           className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#081C13]"
           role="dialog"
           aria-modal="true"
@@ -83,7 +84,7 @@ export const InvitationGate: React.FC<InvitationGateProps> = ({
                   ? { y: "-115%", opacity: 0.2 }
                   : { y: "0%", opacity: 1 }
               }
-              transition={{ duration: shouldReduceMotion ? 0.1 : 0.95, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: shouldReduceMotion ? 0.1 : 0.95, ease: SILK_EASE }}
               className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[44%]"
             >
               <svg viewBox="0 0 460 360" className="h-full w-full drop-shadow-[0_14px_30px_rgba(0,0,0,0.55)]" preserveAspectRatio="none">
@@ -119,14 +120,14 @@ export const InvitationGate: React.FC<InvitationGateProps> = ({
             {/* Bottom Corner Ivory & Forest Rose Sprays */}
             <motion.div
               animate={isOpening ? { y: "60%", opacity: 0 } : { y: "0%", opacity: 0.78 }}
-              transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.85, ease: SILK_EASE }}
               className="pointer-events-none absolute -left-8 -bottom-6 z-10 rotate-12"
             >
               <BotanicalZariSprig className="w-44 h-44" variant="groom" />
             </motion.div>
             <motion.div
               animate={isOpening ? { y: "60%", opacity: 0 } : { y: "0%", opacity: 0.78 }}
-              transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.85, ease: SILK_EASE }}
               className="pointer-events-none absolute -right-8 -bottom-6 z-10 -rotate-12"
             >
               <BotanicalZariSprig className="w-44 h-44" variant="bride" flip />
@@ -148,7 +149,7 @@ export const InvitationGate: React.FC<InvitationGateProps> = ({
                   ? { opacity: 0, scale: 1.08, y: -24 }
                   : { opacity: 1, scale: 1, y: 0 }
               }
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.55, ease: SILK_EASE }}
               className="relative z-30 flex h-full flex-col items-center justify-center px-6 pt-16 text-center"
             >
               <div className="relative flex flex-col items-center">
@@ -183,16 +184,16 @@ export const InvitationGate: React.FC<InvitationGateProps> = ({
                 </motion.button>
               </div>
 
-              <div className="mt-10 space-y-2">
+              <div className="mt-9 space-y-2">
                 <p dir="rtl" className="font-arabic text-2xl text-[#FAF6EB]">
                   {weddingConfig.verses.bismillahArabic}
                 </p>
-                <h1 className="font-display text-4xl font-semibold tracking-wide text-[#FFFDF8]">
+                <h1 className="font-script text-[48px] sm:text-[52px] leading-[1.24] px-2 text-[#FFFDF8] script-shadow-ivory">
                   {weddingConfig.couple.groomFirstName}{" "}
-                  <span className="italic text-[#D4B679]">&amp;</span>{" "}
+                  <span className="text-[36px] text-[#D4B679]">&amp;</span>{" "}
                   {weddingConfig.couple.brideFirstName}
                 </h1>
-                <p className="font-engraved text-[10px] tracking-[0.26em] uppercase text-[#D8E5DD]">
+                <p className="font-sans text-[11px] font-medium tracking-[0.2em] uppercase text-[#D8E5DD]">
                   Nikah &amp; Dawat-e-Walima · 10 &amp; 11 Jan 2027
                 </p>
               </div>
@@ -202,12 +203,12 @@ export const InvitationGate: React.FC<InvitationGateProps> = ({
                 onClick={handleOpen}
                 whileHover={shouldReduceMotion ? undefined : { scale: 1.03 }}
                 whileTap={{ scale: 0.96 }}
-                className="mt-7 inline-flex flex-col items-center gap-1 rounded-full border border-[#FAF6EB]/75 bg-[#FFFDF8] px-8 py-3 text-center shadow-[0_12px_30px_rgba(0,0,0,0.45)] hover:bg-[#FAF2DF] transition-colors cursor-pointer"
+                className="mt-7 inline-flex flex-col items-center gap-0.5 rounded-full border border-[#FAF6EB]/75 bg-[#FFFDF8] px-8 py-3 text-center shadow-[0_12px_30px_rgba(0,0,0,0.45)] hover:bg-[#FAF2DF] transition-colors cursor-pointer"
               >
-                <span className="font-display italic text-xl font-semibold text-[#113525]">
+                <span className="font-script text-[30px] leading-[1.15] text-[#113525]">
                   Tap to Open
                 </span>
-                <span className="font-engraved text-[8.5px] tracking-[0.22em] uppercase text-[#2D5D46]">
+                <span className="font-sans text-[10px] font-semibold tracking-[0.2em] uppercase text-[#2D5D46]">
                   With Wedding Nasheed
                 </span>
               </motion.button>

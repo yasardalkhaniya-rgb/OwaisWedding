@@ -91,7 +91,7 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-dvh w-full bg-[#0B2419] sm:py-5 sm:px-4">
+    <div className="relative min-h-dvh w-full overflow-x-clip bg-[#0B2419] sm:py-5 sm:px-4">
       {/* Desktop atmospheric Royal Forest Green & Ivory glow surround */}
       <div
         className="pointer-events-none fixed inset-0 hidden sm:block"

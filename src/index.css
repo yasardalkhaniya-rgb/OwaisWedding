@@ -1,8 +1,10 @@
 @import "tailwindcss";
 
 @theme {
+  --font-script: "Great Vibes", cursive;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-display: "Cormorant Garamond", Georgia, serif;
-  --font-engraved: "Cinzel", Georgia, serif;
+  --font-engraved: "Cormorant Garamond", Georgia, serif;
   --font-arabic: "Amiri", "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
 
@@ -36,7 +38,7 @@
   }
 }
 
-/* 3D Perspective utilities for Ceremony Flip Cards & 3D Typography */
+/* 3D Perspective utilities */
 .perspective-1400 {
   perspective: 1400px;
 }
@@ -75,7 +77,7 @@
   background-position: 0 0, 11px 14px;
 }
 
-/* 3D Shimmering Typography: Forest Green Gold on Ivory, and Ivory Gold on Forest Green */
+/* Metallic Shimmer Sweep Glaze (4s diagonal light sweep + contrast-safe stops) */
 @keyframes zariShimmer {
   0% {
     background-position: -180% 0;
@@ -83,6 +85,54 @@
   100% {
     background-position: 220% 0;
   }
+}
+
+@keyframes goldShimmerSweep {
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -200% center;
+  }
+}
+
+.gold-shimmer {
+  background: linear-gradient(
+    120deg,
+    #113525 0%,
+    #1c533a 32%,
+    #a8823c 47%,
+    #e5c687 50%,
+    #a8823c 53%,
+    #1c533a 68%,
+    #113525 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  animation: goldShimmerSweep 4s linear infinite;
+  filter: drop-shadow(0 2px 8px rgba(17, 53, 37, 0.16));
+}
+
+.gold-shimmer-ivory {
+  background: linear-gradient(
+    120deg,
+    #faf6eb 0%,
+    #e8d5ab 34%,
+    #fffdf8 48%,
+    #ffeab8 52%,
+    #e8d5ab 66%,
+    #faf6eb 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  animation: goldShimmerSweep 4s linear infinite;
+  filter: drop-shadow(0 3px 12px rgba(250, 246, 235, 0.25));
 }
 
 .forest-shimmer-text {
@@ -99,7 +149,7 @@
   background-clip: text;
   color: transparent;
   text-shadow: none;
-  animation: zariShimmer 7.5s linear infinite;
+  animation: zariShimmer 4s linear infinite;
   filter: drop-shadow(0 2px 6px rgba(17, 53, 37, 0.14));
 }
 
@@ -117,7 +167,7 @@
   background-clip: text;
   color: transparent;
   text-shadow: none;
-  animation: zariShimmer 7.5s linear infinite;
+  animation: zariShimmer 4s linear infinite;
   filter: drop-shadow(0 4px 14px rgba(250, 246, 235, 0.25));
 }
 
@@ -135,6 +185,15 @@
     0 10px 26px rgba(17, 53, 37, 0.4);
 }
 
+/* Subtle calligraphic glow shadow for Great Vibes names & display titles */
+.script-shadow-forest {
+  filter: drop-shadow(0 2px 6px rgba(17, 53, 37, 0.18)) drop-shadow(0 1px 0 rgba(212, 182, 121, 0.4));
+}
+
+.script-shadow-ivory {
+  filter: drop-shadow(0 3px 12px rgba(8, 28, 19, 0.55)) drop-shadow(0 0 18px rgba(212, 182, 121, 0.24));
+}
+
 /* Gentle 3D cloud & lantern sway animations */
 @keyframes cloudDriftSlow {
   0%, 100% {
@@ -147,10 +206,10 @@
 
 @keyframes lanternSway {
   0%, 100% {
-    transform: rotate(-2.2deg);
+    transform: rotate(-2.5deg);
   }
   50% {
-    transform: rotate(2.2deg);
+    transform: rotate(2.5deg);
   }
 }
 
@@ -173,12 +232,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .gold-shimmer,
   .forest-shimmer-text {
     animation: none;
     background: none;
     color: #113525;
   }
 
+  .gold-shimmer-ivory,
   .zari-shimmer-text {
     animation: none;
     background: none;

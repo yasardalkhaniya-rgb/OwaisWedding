@@ -8,7 +8,13 @@ import {
   JaaliDivider,
   MughalScallopedArch,
 } from "./ornaments/IslamicOrnaments";
-import { Animated3DText } from "./ornaments/Typography3D";
+import {
+  FadeBlurInOut,
+  FlyingElement,
+  ScriptInkReveal,
+  StaggerLineItem,
+  StaggerTextLines,
+} from "./MotionPrimitives";
 
 interface HeroSectionProps {
   gateOpen: boolean;
@@ -57,8 +63,8 @@ function computeCountdown(): TimeRemaining {
 }
 
 /**
- * Section 1 (Reference 00:00–00:05): Sacred Opening Quranic Verse, Union of Two Souls,
- * Live Page-1 Countdown & Anchored Ivory Mosque Skyline.
+ * Section 1: Sacred Opening Quranic Verse, Great Vibes Union Headline,
+ * Live Page-1 Countdown (5:00 PM on 10 Jan 2027) & Anchored Ivory Mosque Skyline.
  */
 export const HeroSection: React.FC<HeroSectionProps> = ({ gateOpen, onScrollNext }) => {
   const [countdown, setCountdown] = useState<TimeRemaining>(computeCountdown);
@@ -75,68 +81,72 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ gateOpen, onScrollNext
     <section
       id="hero-section"
       aria-label="Sacred Opening Verse, Union Invitation, and Live Countdown"
-      className="relative min-h-[96svh] flex flex-col justify-between px-6 sm:px-8 pt-14 pb-0 text-center text-[#102F21]"
+      className="relative min-h-[96svh] flex flex-col justify-between px-6 sm:px-8 pt-14 pb-0 text-center text-[#102F21] overflow-x-clip"
     >
-      {/* Top Scalloped Arch & Botanical White-Rose Corner Sprays */}
+      {/* Top Scalloped Arch & Flying Corner Botanical Sprays */}
       <div className="pointer-events-none absolute inset-x-6 top-3 opacity-75">
         <MughalScallopedArch className="w-full h-11" strokeColor="#B8924A" />
       </div>
       <div className="pointer-events-none absolute -top-2 -left-4 opacity-80">
-        <BotanicalZariSprig className="w-32 h-32" variant="groom" />
+        <FlyingElement from="top-left" immediate={gateOpen} delay={0.1}>
+          <BotanicalZariSprig className="w-32 h-32" variant="groom" />
+        </FlyingElement>
       </div>
       <div className="pointer-events-none absolute -top-2 -right-4 opacity-80">
-        <BotanicalZariSprig className="w-32 h-32" variant="bride" flip />
+        <FlyingElement from="top-right" immediate={gateOpen} delay={0.15}>
+          <BotanicalZariSprig className="w-32 h-32" variant="bride" flip />
+        </FlyingElement>
       </div>
 
       {/* Main Opening Quran & Invitation Typography */}
-      <div className="relative z-20 my-auto pt-4 space-y-4">
+      <div className="relative z-20 my-auto pt-4 space-y-3.5">
         {gateOpen && (
           <>
-            <Animated3DText
-              as="p"
-              dir="rtl"
-              delay={0.05}
-              immediate
-              className="font-arabic text-2xl sm:text-[28px] text-[#113525] font-3d-forest leading-relaxed"
-            >
-              {weddingConfig.verses.bismillahArabic}
-            </Animated3DText>
+            <StaggerTextLines immediate className="space-y-2.5">
+              <StaggerLineItem>
+                <p
+                  dir="rtl"
+                  className="font-arabic text-2xl sm:text-[28px] text-[#113525] font-3d-forest leading-relaxed"
+                >
+                  {weddingConfig.verses.bismillahArabic}
+                </p>
+              </StaggerLineItem>
 
-            <Animated3DText
-              as="p"
-              dir="rtl"
-              delay={0.14}
-              immediate
-              className="pt-1 font-arabic text-[34px] sm:text-[38px] font-bold text-[#0D291C] font-3d-forest leading-snug"
-            >
-              {weddingConfig.verses.openingAyahArabic}
-            </Animated3DText>
+              <StaggerLineItem>
+                <p
+                  dir="rtl"
+                  className="pt-1 font-arabic text-[34px] sm:text-[38px] font-bold text-[#0D291C] font-3d-forest leading-snug"
+                >
+                  {weddingConfig.verses.openingAyahArabic}
+                </p>
+              </StaggerLineItem>
 
-            <Animated3DText delay={0.22} immediate className="space-y-0.5">
-              <p className="font-display text-[19px] font-semibold text-[#113525]">
-                {weddingConfig.verses.openingAyah}
-              </p>
-              <p className="font-engraved text-[10px] tracking-[0.22em] uppercase text-[#3D6350]">
-                {weddingConfig.verses.openingAyahRef}
-              </p>
-            </Animated3DText>
+              <StaggerLineItem className="space-y-0.5">
+                <p className="font-serif text-[20px] font-semibold text-[#113525]">
+                  {weddingConfig.verses.openingAyah}
+                </p>
+                <p className="font-sans text-[11px] font-medium tracking-[0.2em] uppercase text-[#3D6350]">
+                  {weddingConfig.verses.openingAyahRef}
+                </p>
+              </StaggerLineItem>
+            </StaggerTextLines>
 
             <div className="py-1">
               <JaaliDivider />
             </div>
 
-            <Animated3DText
+            <ScriptInkReveal
               as="h1"
-              delay={0.3}
+              delay={0.32}
               immediate
-              className="mx-auto max-w-[280px] font-display italic text-[30px] sm:text-[34px] font-semibold leading-[1.15] forest-shimmer-text"
+              className="mx-auto max-w-[330px] px-2 py-1 font-script text-[36px] sm:text-[40px] leading-[1.32] gold-shimmer script-shadow-forest"
             >
               {weddingConfig.verses.unionHeadline}
-            </Animated3DText>
+            </ScriptInkReveal>
 
-            {/* Page-1 Live Countdown Pill Cards in Royal Forest Green & Ivory */}
-            <Animated3DText delay={0.38} immediate className="pt-2">
-              <p className="font-engraved text-[9.5px] tracking-[0.24em] uppercase text-[#1A4A34]">
+            {/* Page-1 Live Countdown in Royal Forest Green & Ivory */}
+            <FadeBlurInOut direction="up" delay={0.42} immediate className="pt-1">
+              <p className="font-sans text-[11px] font-semibold tracking-[0.2em] uppercase text-[#1A4A34]">
                 {countdown.phase === "mubarak"
                   ? "BarakAllahu Lakuma"
                   : countdown.phase === "walima-day"
@@ -156,24 +166,24 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ gateOpen, onScrollNext
                       key={unit.label}
                       className="rounded-xl border border-[#B8924A]/50 bg-[#113525] py-2 text-center shadow-[0_10px_22px_rgba(11,36,25,0.22)]"
                     >
-                      <div className="font-display text-xl font-semibold text-[#FAF6EB] tabular-nums leading-none">
+                      <div className="font-serif text-[22px] font-semibold text-[#FAF6EB] tabular-nums leading-none">
                         {String(unit.value).padStart(2, "0")}
                       </div>
-                      <div className="mt-0.5 font-engraved text-[7.5px] tracking-[0.14em] uppercase text-[#D4B679]">
+                      <div className="mt-1 font-sans text-[9px] font-medium tracking-[0.18em] uppercase text-[#D4B679]">
                         {unit.label}
                       </div>
                     </div>
                   ))}
                 </div>
               )}
-            </Animated3DText>
+            </FadeBlurInOut>
 
             <button
               type="button"
               onClick={onScrollNext}
               className="pt-1 inline-flex flex-col items-center gap-0.5 text-[#1A4A34] hover:text-[#113525] transition-colors cursor-pointer"
             >
-              <span className="font-engraved text-[9.5px] tracking-[0.3em] uppercase">
+              <span className="font-sans text-[11px] font-medium tracking-[0.22em] uppercase">
                 Scroll
               </span>
               <motion.span
@@ -187,13 +197,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ gateOpen, onScrollNext
         )}
       </div>
 
-      {/* Anchored Ivory & Forest Gold Mosque Skyline (matching reference 00:04) */}
+      {/* Anchored Ivory & Forest Gold Mosque Skyline */}
       <div className="relative z-10 -mx-6 sm:-mx-8 mt-2 pointer-events-none">
         <div className="pointer-events-none absolute bottom-0 -left-4 opacity-70">
-          <BotanicalZariSprig className="w-28 h-28" variant="groom" />
+          <FlyingElement from="bottom-left" immediate={gateOpen} delay={0.2}>
+            <BotanicalZariSprig className="w-28 h-28" variant="groom" />
+          </FlyingElement>
         </div>
         <div className="pointer-events-none absolute bottom-0 -right-4 opacity-70">
-          <BotanicalZariSprig className="w-28 h-28" variant="bride" flip />
+          <FlyingElement from="bottom-right" immediate={gateOpen} delay={0.25}>
+            <BotanicalZariSprig className="w-28 h-28" variant="bride" flip />
+          </FlyingElement>
         </div>
         <IvoryMosqueSkyline className="w-full h-32 sm:h-36 opacity-95" />
       </div>
