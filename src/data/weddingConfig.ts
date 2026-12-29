@@ -73,7 +73,7 @@ export const weddingConfig = {
       subtitle: "Masjid Ceremony",
       dateDisplay: "Sunday, 10th January 2027",
       calendarDay: 10,
-      isoStart: "2027-01-10T16:45:00+05:30",
+      isoStart: "2027-01-10T17:00:00+05:30",
       isoEnd: "2027-01-10T18:00:00+05:30",
       timeDisplay: "After Namaz-e-Asr",
       venueName: "Sunni Taiba Masjid",

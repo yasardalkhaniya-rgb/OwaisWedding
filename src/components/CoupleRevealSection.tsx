@@ -108,7 +108,7 @@ export const CoupleRevealSection: React.FC = () => {
           <div className="pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-[#FAF5E8] via-[#FAF5E8]/65 to-transparent z-10" />
           <img
             src={nikahCoupleArchImg}
-            alt="Faceless illustration of Fatima in dusty-rose embroidered gown and slate-blue hijab and Owais in charcoal silver-blue bandhgala seated beside a white-rose floral arch"
+            alt="Faceless illustration of Fatima in crimson-maroon gold-embroidered Nikah lehenga with cream hijab and Owais in champagne-ivory sherwani over sage kurta seated beside a white-rose floral arch"
             className="block w-full aspect-[4/3] object-cover object-bottom"
           />
         </div>
