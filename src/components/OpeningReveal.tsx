@@ -8,10 +8,11 @@ interface OpeningRevealProps {
   audioEnabled: boolean;
   onToggleAudio: () => void;
   onStartAudio: () => void;
+  onCurtainsPart?: () => void;
   onEnter: () => void;
 }
 
-const SILK_EASE = [0.22, 1, 0.36, 1] as const;
+const SERENE_EASE = [0.25, 0.1, 0.25, 1] as const;
 
 interface AmbientMote {
   id: number;
@@ -24,24 +25,23 @@ interface AmbientMote {
 }
 
 const AMBIENT_MOTES: AmbientMote[] = [
-  { id: 1, left: "12%", top: "24%", size: 5, duration: 7.5, delay: 0, driftX: 14 },
-  { id: 2, left: "26%", top: "68%", size: 4, duration: 9, delay: 1.2, driftX: -12 },
-  { id: 3, left: "41%", top: "18%", size: 6, duration: 8.2, delay: 0.7, driftX: 10 },
-  { id: 4, left: "58%", top: "82%", size: 4, duration: 9.4, delay: 2.1, driftX: -14 },
-  { id: 5, left: "74%", top: "30%", size: 5, duration: 7.8, delay: 0.4, driftX: -10 },
-  { id: 6, left: "86%", top: "64%", size: 6, duration: 8.8, delay: 1.7, driftX: 12 },
-  { id: 7, left: "19%", top: "84%", size: 4, duration: 9.6, delay: 2.8, driftX: 15 },
-  { id: 8, left: "82%", top: "16%", size: 5, duration: 8.4, delay: 1.1, driftX: -16 },
-  { id: 9, left: "49%", top: "90%", size: 5, duration: 9.1, delay: 0.9, driftX: 11 },
+  { id: 1, left: "11%", top: "22%", size: 4.5, duration: 9.5, delay: 0, driftX: 12 },
+  { id: 2, left: "24%", top: "70%", size: 4, duration: 11, delay: 1.4, driftX: -10 },
+  { id: 3, left: "38%", top: "16%", size: 5, duration: 10.2, delay: 0.8, driftX: 9 },
+  { id: 4, left: "62%", top: "82%", size: 4, duration: 11.4, delay: 2.1, driftX: -12 },
+  { id: 5, left: "76%", top: "28%", size: 5, duration: 9.8, delay: 0.5, driftX: -9 },
+  { id: 6, left: "87%", top: "64%", size: 5, duration: 10.8, delay: 1.8, driftX: 11 },
+  { id: 7, left: "18%", top: "84%", size: 4, duration: 11.6, delay: 2.8, driftX: 13 },
+  { id: 8, left: "83%", top: "15%", size: 4.5, duration: 10.4, delay: 1.1, driftX: -14 },
 ];
 
-interface CanvasParticle {
+interface SlowPetalParticle {
   x: number;
   y: number;
   vx: number;
   vy: number;
+  gravity: number;
   size: number;
-  scaleGrowth: number;
   rotation: number;
   rotSpeed: number;
   flutterAmp: number;
@@ -50,8 +50,8 @@ interface CanvasParticle {
   alpha: number;
   age: number;
   life: number;
-  kind: "petal" | "leaf" | "sparkle";
-  foreground: boolean;
+  kind: "petal" | "mote";
+  softBlur: boolean;
 }
 
 /**
@@ -60,7 +60,7 @@ interface CanvasParticle {
 const EnvelopeCornerSprig: React.FC<{ flipX?: boolean; flipY?: boolean; className?: string }> = ({
   flipX = false,
   flipY = false,
-  className = "w-20 h-20",
+  className = "w-16 h-16",
 }) => (
   <svg
     viewBox="0 0 100 100"
@@ -95,17 +95,14 @@ const WaxSealEmblem: React.FC = () => (
         <stop offset="100%" stopColor="#9E7937" />
       </radialGradient>
     </defs>
-    {/* Irregular Wavy Organic Wax Edge */}
     <path
       d="M48 4 C56 4, 62 8, 69 11 C77 14, 83 20, 86 28 C90 36, 93 41, 92 49 C92 57, 88 64, 84 71 C80 79, 73 84, 65 87 C57 90, 52 93, 45 92 C37 91, 30 88, 23 83 C16 78, 10 71, 8 63 C5 55, 4 49, 6 41 C8 33, 12 25, 18 19 C24 12, 32 8, 40 6 C43 5, 45 4, 48 4 Z"
       fill="url(#waxIvoryGoldGrad)"
       stroke="#FFFDF8"
       strokeWidth="1.2"
     />
-    {/* Embossed Inner Rim */}
     <circle cx="48" cy="48" r="32" fill="#144533" fillOpacity="0.92" stroke="#F4E6C5" strokeWidth="1.5" />
     <circle cx="48" cy="48" r="28" stroke="#D4AF6A" strokeWidth="0.9" strokeDasharray="2 3" opacity="0.85" />
-    {/* 8-Point Islamic Star Khatam Engraving */}
     <rect x="33" y="33" width="30" height="30" stroke="#FBF8F1" strokeWidth="1.15" />
     <rect x="33" y="33" width="30" height="30" transform="rotate(45 48 48)" stroke="#D4AF6A" strokeWidth="1.15" />
     <circle cx="48" cy="48" r="8" fill="#0E3A2B" stroke="#FBF8F1" strokeWidth="1.1" />
@@ -125,26 +122,124 @@ const WaxSealEmblem: React.FC = () => (
 );
 
 /**
- * 5-Stage Cinematic 3D Blooming Envelope & Curtain Archway Reveal (~2.5s Total).
- * Self-contained splash screen isolating all reveal choreography, 2D canvas petals burst,
- * synchronous audio fade-in start, and clean body-scroll restoration on unmount.
+ * Vertical Antique-Gold Mughal Embroidery Border along curtain inner meeting edges.
+ */
+const CurtainZariEdgeTrim: React.FC<{ side: "left" | "right" }> = ({ side }) => (
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 36 840"
+    preserveAspectRatio="none"
+    className={`pointer-events-none absolute top-0 bottom-0 h-full w-7 ${
+      side === "left" ? "right-0" : "left-0"
+    }`}
+    style={{
+      transform: side === "right" ? "scaleX(-1)" : undefined,
+    }}
+  >
+    <defs>
+      <pattern id={`curtainZari_${side}`} width="36" height="60" patternUnits="userSpaceOnUse">
+        <path
+          d="M34 0 V60 M28 0 Q19 15 28 30 Q19 45 28 60"
+          fill="none"
+          stroke="#D4AF6A"
+          strokeWidth="1.2"
+          opacity="0.85"
+        />
+        <path
+          d="M23 15 L15 22.5 L23 30 L15 37.5 L23 45"
+          fill="none"
+          stroke="#FFE6A3"
+          strokeWidth="0.95"
+          opacity="0.72"
+        />
+        <circle cx="15" cy="22.5" r="1.4" fill="#FFE6A3" opacity="0.8" />
+        <circle cx="15" cy="37.5" r="1.4" fill="#FFE6A3" opacity="0.8" />
+        <circle cx="28" cy="30" r="1.6" fill="#D4AF6A" opacity="0.9" />
+      </pattern>
+    </defs>
+    <rect x="0" y="0" width="36" height="840" fill={`url(#curtainZari_${side})`} />
+  </svg>
+);
+
+/**
+ * Braided Antique-Gold Velvet Curtain Waist Tassel Tieback.
+ */
+const CurtainWaistTassel: React.FC<{ side: "left" | "right" }> = ({ side }) => (
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 64 110"
+    fill="none"
+    className={`pointer-events-none absolute top-[51%] h-24 w-14 opacity-90 drop-shadow-[0_6px_12px_rgba(0,0,0,0.65)] ${
+      side === "left" ? "right-2" : "left-2"
+    }`}
+    style={{
+      transform: side === "right" ? "scaleX(-1)" : undefined,
+    }}
+  >
+    {/* Braided Gold Cord Swoop */}
+    <path
+      d="M0 14 C22 18, 40 24, 48 34"
+      stroke="#D4AF6A"
+      strokeWidth="3.2"
+      strokeLinecap="round"
+    />
+    <path
+      d="M0 14 C22 18, 40 24, 48 34"
+      stroke="#FFE6A3"
+      strokeWidth="1"
+      strokeDasharray="3 3"
+    />
+    {/* Filigree Cap & Knot */}
+    <circle cx="48" cy="37" r="5" fill="#D4AF6A" stroke="#FFF3D1" strokeWidth="0.9" />
+    <path
+      d="M42 42 C42 39, 54 39, 54 42 L57 54 H39 Z"
+      fill="#C9A255"
+      stroke="#FFE6A3"
+      strokeWidth="0.9"
+    />
+    {/* Silk & Gold Fringe Strands */}
+    <g stroke="#E6C682" strokeWidth="1.25" strokeLinecap="round" opacity="0.9">
+      <line x1="41" y1="55" x2="39" y2="96" />
+      <line x1="44" y1="55" x2="43" y2="101" />
+      <line x1="47" y1="55" x2="47" y2="104" />
+      <line x1="50" y1="55" x2="51" y2="103" />
+      <line x1="53" y1="55" x2="55" y2="99" />
+      <line x1="55.5" y1="55" x2="58" y2="93" />
+    </g>
+    <circle cx="48" cy="54" r="2.2" fill="#FFF3D1" />
+  </svg>
+);
+
+const VELVET_PLEATS_BG =
+  "repeating-linear-gradient(90deg, #09221A 0px, #124030 14px, #184E3B 25px, #0D3326 37px, #0A291F 49px, #134433 61px, #09221A 74px)";
+
+/**
+ * Unhurried, Heartfelt Envelope & Royal Velvet Curtain Reveal (~5.85s Total):
+ * - Layer 1 (underneath in App.tsx): Live rendered Ivory Hero Invitation Page (always opacity: 1)
+ * - Layer 1.5 (z-[35]): Warm Golden Sunlight Vignette melting off Hero as curtains open
+ * - Layer 2 (z-40): Twin Pleated Emerald Velvet Curtains + Gold Zari Trim + Center Seam Glow (#FFE6A3)
+ * - Layer 3 (z-50): Luxury Emerald & Gold Envelope (with 3D hinged flap, light pocket spill, smooth descent)
+ * - Layer 4 (z-[60]): Slow-Motion Jasmine Petals & Golden Light Dust <canvas>
  */
 export const OpeningReveal: React.FC<OpeningRevealProps> = ({
   isOpen,
   audioEnabled,
   onToggleAudio,
   onStartAudio,
+  onCurtainsPart,
   onEnter,
 }) => {
   const [isOpening, setIsOpening] = useState(false);
   const [showSkip, setShowSkip] = useState(false);
-  const [stage, setStage] = useState<1 | 2 | 3 | 4 | 5>(1);
+  // 0 = idle, 1 = Beat 1 (seal+text), 2 = Beat 2a (3D flap lift), 3 = Beat 2b (envelope exit & seam light), 4 = Beat 3-4 (grand curtain parting)
+  const [beat, setBeat] = useState<0 | 1 | 2 | 3 | 4>(0);
   const shouldReduceMotion = useReducedMotion();
 
   const isOpeningRef = useRef(false);
   const timersRef = useRef<number[]>([]);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rafRef = useRef<number | null>(null);
+  const particlesRef = useRef<SlowPetalParticle[]>([]);
 
   const clearAllTimers = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -156,9 +251,10 @@ export const OpeningReveal: React.FC<OpeningRevealProps> = ({
       window.cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
+    particlesRef.current = [];
   };
 
-  // Strict body & html scroll lock while overlay is mounted; always restore on unmount
+  // Strict body & html scroll lock while reveal overlay is mounted; restore cleanly on unmount
   useEffect(() => {
     if (isOpen) return;
 
@@ -177,13 +273,13 @@ export const OpeningReveal: React.FC<OpeningRevealProps> = ({
     };
   }, [isOpen]);
 
-  // Reset reveal state cleanly if user clicks "Replay Opening Cover"
+  // Reset cleanly if Replay Opening Cover is triggered
   useEffect(() => {
     if (!isOpen) {
       isOpeningRef.current = false;
       setIsOpening(false);
       setShowSkip(false);
-      setStage(1);
+      setBeat(0);
     } else {
       clearAllTimers();
       stopCanvasLoop();
@@ -194,7 +290,8 @@ export const OpeningReveal: React.FC<OpeningRevealProps> = ({
     };
   }, [isOpen]);
 
-  const launchCanvasBurst = () => {
+  const ensureCanvasTick = () => {
+    if (rafRef.current !== null) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -207,41 +304,6 @@ export const OpeningReveal: React.FC<OpeningRevealProps> = ({
     canvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const mouthX = width / 2;
-    const mouthY = height * 0.43;
-
-    const particles: CanvasParticle[] = Array.from({ length: 34 }, (_, idx) => {
-      const kindRoll = idx % 3;
-      const kind: CanvasParticle["kind"] =
-        kindRoll === 0 ? "petal" : kindRoll === 1 ? "leaf" : "sparkle";
-      const foreground = idx < 6;
-      const angleSpread = (Math.random() - 0.5) * Math.PI * 0.92;
-      const speed = foreground ? 8.5 + Math.random() * 4.5 : 5.5 + Math.random() * 5.8;
-
-      return {
-        x: mouthX + (Math.random() - 0.5) * 46,
-        y: mouthY + (Math.random() - 0.5) * 16,
-        vx: Math.sin(angleSpread) * speed * 0.72,
-        vy: -Math.cos(angleSpread) * speed - 1.5,
-        size: foreground
-          ? 12 + Math.random() * 5
-          : kind === "sparkle"
-            ? 3.5 + Math.random() * 3.5
-            : 6.5 + Math.random() * 5,
-        scaleGrowth: foreground ? 0.55 : 0.12,
-        rotation: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.11,
-        flutterAmp: 0.7 + Math.random() * 1.4,
-        flutterFreq: 3.2 + Math.random() * 3.4,
-        phase: Math.random() * Math.PI * 2,
-        alpha: foreground ? 0.85 : 0.95,
-        age: 0,
-        life: 1.4 + Math.random() * 0.45,
-        kind,
-        foreground,
-      };
-    });
-
     let lastTs = performance.now();
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - lastTs) / 1000);
@@ -250,69 +312,125 @@ export const OpeningReveal: React.FC<OpeningRevealProps> = ({
 
       ctx.clearRect(0, 0, width, height);
 
-      let alive = false;
-      for (const p of particles) {
+      let anyAlive = false;
+      for (const p of particlesRef.current) {
         p.age += dt;
         if (p.age >= p.life) continue;
-        alive = true;
+        anyAlive = true;
 
-        p.vy += 0.19 * frameScale;
-        p.vx *= Math.pow(0.985, frameScale);
+        p.vy += p.gravity * frameScale;
+        p.vx *= Math.pow(0.992, frameScale);
         p.x += (p.vx + Math.sin(p.age * p.flutterFreq + p.phase) * p.flutterAmp) * frameScale;
         p.y += p.vy * frameScale;
         p.rotation += p.rotSpeed * frameScale;
 
-        const lifeRatio = p.age / p.life;
-        const fadeOut = lifeRatio > 0.65 ? Math.max(0, 1 - (lifeRatio - 0.65) / 0.35) : 1;
-        const curSize = p.size * (1 + lifeRatio * p.scaleGrowth);
+        const ratio = p.age / p.life;
+        const fadeIn = ratio < 0.14 ? ratio / 0.14 : 1;
+        const fadeOut = ratio > 0.68 ? Math.max(0, 1 - (ratio - 0.68) / 0.32) : 1;
 
         ctx.save();
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rotation);
-        ctx.globalAlpha = p.alpha * fadeOut;
+        ctx.globalAlpha = p.alpha * fadeIn * fadeOut;
 
-        if (p.foreground) {
-          ctx.filter = "blur(1px)";
+        if (p.softBlur) {
+          ctx.filter = "blur(0.8px)";
         }
 
         if (p.kind === "petal") {
           ctx.beginPath();
-          ctx.ellipse(0, 0, curSize * 0.56, curSize, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, p.size * 0.56, p.size, 0, 0, Math.PI * 2);
           ctx.fillStyle = "rgba(251, 248, 241, 0.92)";
           ctx.fill();
-          ctx.strokeStyle = "rgba(212, 175, 106, 0.45)";
-          ctx.lineWidth = 0.7;
+          ctx.strokeStyle = "rgba(212, 175, 106, 0.42)";
+          ctx.lineWidth = 0.65;
           ctx.stroke();
-        } else if (p.kind === "leaf") {
-          ctx.beginPath();
-          ctx.moveTo(0, -curSize);
-          ctx.quadraticCurveTo(curSize * 0.65, 0, 0, curSize);
-          ctx.quadraticCurveTo(-curSize * 0.65, 0, 0, -curSize);
-          ctx.fillStyle = "rgba(92, 146, 116, 0.88)";
-          ctx.fill();
         } else {
           ctx.beginPath();
-          ctx.moveTo(0, -curSize);
-          ctx.lineTo(curSize * 0.45, 0);
-          ctx.lineTo(0, curSize);
-          ctx.lineTo(-curSize * 0.45, 0);
-          ctx.closePath();
-          ctx.fillStyle = "#F6D98B";
+          ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+          ctx.fillStyle = "#FFE6A3";
+          ctx.shadowColor = "rgba(255, 230, 163, 0.8)";
+          ctx.shadowBlur = 8;
           ctx.fill();
         }
 
         ctx.restore();
       }
 
-      if (alive) {
+      if (anyAlive) {
         rafRef.current = window.requestAnimationFrame(tick);
       } else {
         rafRef.current = null;
       }
     };
 
-    stopCanvasLoop();
     rafRef.current = window.requestAnimationFrame(tick);
+  };
+
+  // Wave 1 (~1.95s): delicate petals & golden light dust floating gently upward from the opened envelope
+  const emitEnvelopeRiseWave = () => {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const mouthX = width / 2;
+    const mouthY = height * 0.43;
+
+    const wave1: SlowPetalParticle[] = Array.from({ length: 7 }, (_, i) => {
+      const isPetal = i % 2 === 0;
+      const spread = (i - 3) * 0.22;
+      return {
+        x: mouthX + (Math.random() - 0.5) * 64,
+        y: mouthY + (Math.random() - 0.5) * 14,
+        vx: spread * 0.9,
+        vy: -(1.1 + Math.random() * 0.95),
+        gravity: 0.016,
+        size: isPetal ? 7.5 + Math.random() * 3.5 : 2.6 + Math.random() * 2.2,
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.025,
+        flutterAmp: 0.35 + Math.random() * 0.45,
+        flutterFreq: 1.5 + Math.random() * 1.1,
+        phase: Math.random() * Math.PI * 2,
+        alpha: isPetal ? 0.88 : 0.82,
+        age: 0,
+        life: 3.1 + Math.random() * 0.7,
+        kind: isPetal ? "petal" : "mote",
+        softBlur: i === 0,
+      };
+    });
+
+    particlesRef.current.push(...wave1);
+    ensureCanvasTick();
+  };
+
+  // Wave 2 (~2.85s): 13 slow-motion ivory jasmine petals & golden light motes drifting calmly across viewport (~20 total)
+  const emitCurtainDriftWave = () => {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    const wave2: SlowPetalParticle[] = Array.from({ length: 13 }, (_, i) => {
+      const isPetal = i % 3 !== 2;
+      const fromCenter = i < 5;
+      return {
+        x: fromCenter ? width * (0.36 + Math.random() * 0.28) : width * (0.12 + Math.random() * 0.76),
+        y: fromCenter ? height * (0.18 + Math.random() * 0.34) : -12 - Math.random() * 40,
+        vx: (Math.random() - 0.5) * 0.55,
+        vy: 0.65 + Math.random() * 0.7,
+        gravity: 0.008,
+        size: isPetal ? 7.5 + Math.random() * 4.5 : 2.4 + Math.random() * 2.2,
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.022,
+        flutterAmp: 0.4 + Math.random() * 0.55,
+        flutterFreq: 1.3 + Math.random() * 1.0,
+        phase: Math.random() * Math.PI * 2,
+        alpha: isPetal ? 0.84 : 0.78,
+        age: 0,
+        life: 2.75 + Math.random() * 0.3,
+        kind: isPetal ? "petal" : "mote",
+        softBlur: i % 5 === 0,
+      };
+    });
+
+    particlesRef.current.push(...wave2);
+    ensureCanvasTick();
   };
 
   const finishRevealNow = () => {
@@ -321,6 +439,7 @@ export const OpeningReveal: React.FC<OpeningRevealProps> = ({
     document.body.style.overflow = "";
     document.body.style.overflowY = "";
     document.documentElement.style.overflowY = "";
+    onCurtainsPart?.();
     onEnter();
   };
 
@@ -329,230 +448,311 @@ export const OpeningReveal: React.FC<OpeningRevealProps> = ({
     isOpeningRef.current = true;
     setIsOpening(true);
 
-    // Stage 2: Start Nasheed synchronously inside tap handler for iOS Safari / Android Chrome
+    // Beat 1: Start Wedding Nasheed synchronously inside tap handler (with 1.8s swell in App.tsx)
     onStartAudio();
 
     if (shouldReduceMotion) {
-      setStage(5);
-      const tReduced = window.setTimeout(finishRevealNow, 500);
-      timersRef.current.push(tReduced);
+      setBeat(4);
+      onCurtainsPart?.();
+      timersRef.current.push(window.setTimeout(finishRevealNow, 800));
       return;
     }
 
-    // Stage 2 (0.0s - 0.5s): Wax Seal Bloom & Ribbon Untie
-    setStage(2);
+    // Beat 1 (0.0s - 1.1s): Wax seal halo + gentle text fade-down
+    setBeat(1);
 
-    // Show subtle Skip button at 0.4s after tap
+    // Quiet Skip -> pill at 0.6s after tap
     timersRef.current.push(
       window.setTimeout(() => {
         setShowSkip(true);
-      }, 400),
+      }, 600),
     );
 
-    // Stage 3 (0.35s - 1.15s): 3D Envelope Flap Lift & Radiant Inner Glow
+    // Beat 2a (1.0s - 2.3s): Slow 1.3s 3D Envelope Flap Lift + warm inner golden spill
     timersRef.current.push(
       window.setTimeout(() => {
-        setStage(3);
-      }, 350),
+        setBeat(2);
+      }, 1000),
     );
 
-    // Stage 4 (0.7s - 2.1s): Flying Jasmine Petals, Sage Leaves & Gold Sparkle Canvas Burst
+    // First slow-motion jasmine petals & gold dust float upward from opened envelope
     timersRef.current.push(
       window.setTimeout(() => {
-        setStage(4);
-        launchCanvasBurst();
-      }, 700),
+        emitEnvelopeRiseWave();
+      }, 1950),
     );
 
-    // Stage 5 (1.25s - 2.5s): Envelope Drop, Twin Mughal Curtain Parting & Golden Bokeh Bloom
+    // Beat 2b (2.1s - 3.0s): Graceful Envelope Descent leaving closed velvet curtains + glowing center seam
     timersRef.current.push(
       window.setTimeout(() => {
-        setStage(5);
-      }, 1250),
+        setBeat(3);
+      }, 2100),
     );
 
-    // Clean unmount at 2.5s restoring full page scroll
+    // Slow-motion viewport petals/motes begin drifting calmly as curtains prepare to part
+    timersRef.current.push(
+      window.setTimeout(() => {
+        emitCurtainDriftWave();
+      }, 2850),
+    );
+
+    // Beat 3 (3.05s - 5.55s after 0.15s sacred pause): Grand Velvet Curtain Parting onto live Hero Page
+    timersRef.current.push(
+      window.setTimeout(() => {
+        setBeat(4);
+        onCurtainsPart?.();
+      }, 3050),
+    );
+
+    // Beat 4 (5.85s): Seamless hand-off & clean unmount restoring normal page scrolling
     timersRef.current.push(
       window.setTimeout(() => {
         finishRevealNow();
-      }, 2500),
+      }, 5850),
     );
   };
 
-  const hasFlapLifted = stage >= 3;
-  const hasCurtainsStarted = stage >= 5;
+  const hasFlapLifted = beat >= 2;
+  const hasEnvelopeExited = beat >= 3;
+  const hasCurtainsParted = beat >= 4;
 
   return (
     <AnimatePresence>
       {!isOpen && (
         <motion.div
-          key="opening-reveal-overlay"
+          key="opening-reveal-shell"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.35, ease: SILK_EASE } }}
-          className="fixed inset-0 z-50 h-[100dvh] w-full overflow-hidden bg-[#082218]"
+          exit={{ opacity: 0, transition: { duration: 0.35, ease: SERENE_EASE } }}
+          className="fixed inset-0 z-40 h-[100dvh] w-full overflow-hidden bg-transparent"
           role="dialog"
           aria-modal="true"
           aria-label="Wedding Invitation Opening Envelope"
         >
-          {/* Centered Luxury Emerald Surround */}
-          <div
-            className="pointer-events-none absolute inset-0"
+          {/* LAYER 1.5 (z-[35]): Warm Golden Sunlight Vignette glowing onto revealed Hero Page & melting to 0 */}
+          <motion.div
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={
+              hasCurtainsParted
+                ? { opacity: [0.45, 0.32, 0] }
+                : { opacity: 0 }
+            }
+            transition={{ duration: 2.2, times: [0, 0.35, 1], ease: SERENE_EASE }}
             style={{
               background:
-                "radial-gradient(circle at 50% 44%, rgba(20, 69, 51, 0.92) 0%, rgba(9, 36, 26, 0.98) 65%, #061A12 100%)",
+                "radial-gradient(circle at 50% 44%, rgba(255, 243, 209, 0.9) 0%, rgba(229, 193, 123, 0.55) 48%, rgba(16, 47, 33, 0.18) 100%)",
             }}
+            className="pointer-events-none fixed inset-0 z-[35]"
           />
 
-          {/* Faint Rotating Islamic Geometric Star Pattern in Backdrop */}
-          <motion.div
-            aria-hidden="true"
-            animate={shouldReduceMotion ? undefined : { rotate: 360 }}
-            transition={{ duration: 110, repeat: Infinity, ease: "linear" }}
-            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.09]"
-          >
-            <svg viewBox="0 0 320 320" className="h-[460px] w-[460px]" fill="none">
-              <circle cx="160" cy="160" r="145" stroke="#D4AF6A" strokeWidth="1" strokeDasharray="4 6" />
-              <circle cx="160" cy="160" r="115" stroke="#D4AF6A" strokeWidth="0.9" />
-              <rect x="65" y="65" width="190" height="190" stroke="#D4AF6A" strokeWidth="1" />
-              <rect x="65" y="65" width="190" height="190" transform="rotate(45 160 160)" stroke="#D4AF6A" strokeWidth="1" />
-              <rect x="86" y="86" width="148" height="148" transform="rotate(22.5 160 160)" stroke="#FBF8F1" strokeWidth="0.7" />
-              <rect x="86" y="86" width="148" height="148" transform="rotate(67.5 160 160)" stroke="#FBF8F1" strokeWidth="0.7" />
-            </svg>
-          </motion.div>
-
-          {/* Stage 1: 9 Slow Ambient Golden Light Motes */}
-          {!shouldReduceMotion && (
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-10">
-              {AMBIENT_MOTES.map((mote) => (
-                <motion.span
-                  key={mote.id}
-                  initial={{ opacity: 0, y: 0, x: 0 }}
-                  animate={{
-                    opacity: [0, 0.72, 0.4, 0],
-                    y: [0, -48],
-                    x: [0, mote.driftX],
-                  }}
-                  transition={{
-                    duration: mote.duration,
-                    delay: mote.delay,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                  style={{
-                    left: mote.left,
-                    top: mote.top,
-                    width: mote.size,
-                    height: mote.size,
-                    background: "radial-gradient(circle, #FFF3D1 0%, #D4AF6A 68%, transparent 100%)",
-                    boxShadow: "0 0 12px rgba(212, 175, 106, 0.75)",
-                  }}
-                  className="absolute block rounded-full"
-                />
-              ))}
-            </div>
-          )}
-
-          {/* STAGE 5 BACKGROUND: Twin Sheer Ivory-and-Gold Mughal Archway Curtains */}
-          <motion.div
-            aria-hidden="true"
-            animate={
-              hasCurtainsStarted
-                ? { scale: 1.08, opacity: 1 }
-                : { scale: 1, opacity: hasFlapLifted ? 0.92 : 0 }
-            }
-            transition={{ duration: 1.05, ease: SILK_EASE }}
-            className="pointer-events-none absolute inset-0 z-20 flex items-stretch justify-center overflow-hidden"
-          >
-            {/* Left Archway Curtain */}
+          {/* LAYER 2 (z-40): Twin Pleated Emerald Velvet Curtains (closed seamlessly at second 0) */}
+          <div className="pointer-events-none fixed inset-0 z-40 flex h-full w-full items-stretch justify-center overflow-hidden">
+            {/* Golden Seam Light Behind Meeting Line during parting */}
             <motion.div
-              animate={hasCurtainsStarted ? { x: "-100%" } : { x: "0%" }}
-              transition={{ duration: 1.05, ease: SILK_EASE }}
-              className="relative h-full w-1/2 overflow-hidden bg-gradient-to-r from-[#EFE5CD]/94 via-[#FBF8F1]/90 to-[#F3E9D1]/84 backdrop-blur-[2px] border-r border-[#D4AF6A]/65"
+              aria-hidden="true"
+              animate={
+                hasCurtainsParted
+                  ? { opacity: [0.7, 0.35, 0], scaleX: [1, 2.2, 2.8] }
+                  : hasEnvelopeExited
+                    ? { opacity: 0.55, scaleX: 1 }
+                    : { opacity: 0.12, scaleX: 1 }
+              }
+              transition={{ duration: hasCurtainsParted ? 1.15 : 0.75, ease: SERENE_EASE }}
+              style={{
+                background:
+                  "radial-gradient(ellipse at 50% 50%, rgba(255, 230, 163, 0.95) 0%, rgba(255, 230, 163, 0.4) 42%, transparent 72%)",
+              }}
+              className="pointer-events-none absolute inset-y-0 left-1/2 w-24 -translate-x-1/2 blur-md"
+            />
+
+            {/* LEFT PLEATED EMERALD VELVET CURTAIN */}
+            <motion.div
+              initial={{ x: "0%", scaleX: 1, skewX: 0 }}
+              animate={
+                shouldReduceMotion
+                  ? hasCurtainsParted
+                    ? { opacity: 0 }
+                    : { opacity: 1 }
+                  : hasCurtainsParted
+                    ? {
+                        x: ["0%", "-46%", "-102%"],
+                        scaleX: [1, 0.92, 0.85],
+                        skewX: [0, -3, 0],
+                      }
+                    : { x: "0%", scaleX: 1, skewX: 0 }
+              }
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0.8, ease: SERENE_EASE }
+                  : { duration: 2.5, times: [0, 0.45, 1], ease: SERENE_EASE }
+              }
+              style={{
+                transformOrigin: "left center",
+                backgroundImage: VELVET_PLEATS_BG,
+                boxShadow: "inset -16px 0 34px rgba(212, 175, 106, 0.18), 8px 0 28px rgba(0,0,0,0.45)",
+              }}
+              className="pointer-events-auto relative h-full w-[calc(50%+1px)] overflow-hidden border-r-[2px] border-[#D4AF6A]/85"
             >
+              {/* Soft Velvet Vertical Depth & Highlight Veil */}
               <div
-                className="absolute inset-0 opacity-35"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
                 style={{
-                  backgroundImage:
-                    "repeating-linear-gradient(90deg, rgba(212,175,106,0.16) 0px, rgba(255,253,248,0.65) 16px, rgba(180,152,102,0.18) 32px)",
+                  background:
+                    "linear-gradient(180deg, rgba(6,22,16,0.38) 0%, rgba(255,248,225,0.06) 36%, rgba(8,28,20,0.22) 72%, rgba(4,16,11,0.48) 100%)",
                 }}
               />
-              {/* Delicate Gold Filigree Arch Half & Corner Vines */}
-              <svg viewBox="0 0 230 820" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
-                <path
-                  d="M228 16 C188 26, 154 68, 122 108 C92 146, 54 188, 28 242 V820"
-                  fill="none"
-                  stroke="#D4AF6A"
-                  strokeWidth="2.2"
-                />
-                <path
-                  d="M228 32 C192 42, 162 82, 132 120 C102 158, 66 196, 40 248 V820"
-                  fill="none"
-                  stroke="#D4AF6A"
-                  strokeWidth="0.9"
-                  strokeDasharray="4 4"
-                />
-              </svg>
-              <div className="absolute left-1 top-3 opacity-75">
-                <EnvelopeCornerSprig className="w-28 h-28" />
-              </div>
-              <div className="absolute left-1 bottom-4 opacity-75">
-                <EnvelopeCornerSprig flipY className="w-28 h-28" />
-              </div>
-            </motion.div>
-
-            {/* Right Archway Curtain */}
-            <motion.div
-              animate={hasCurtainsStarted ? { x: "100%" } : { x: "0%" }}
-              transition={{ duration: 1.05, ease: SILK_EASE }}
-              className="relative h-full w-1/2 overflow-hidden bg-gradient-to-l from-[#EFE5CD]/94 via-[#FBF8F1]/90 to-[#F3E9D1]/84 backdrop-blur-[2px] border-l border-[#D4AF6A]/65"
-            >
+              {/* Fine Velvet Specular Highlight Band */}
               <div
-                className="absolute inset-0 opacity-35"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-40"
                 style={{
-                  backgroundImage:
-                    "repeating-linear-gradient(90deg, rgba(180,152,102,0.18) 0px, rgba(255,253,248,0.65) 16px, rgba(212,175,106,0.16) 32px)",
+                  background:
+                    "radial-gradient(ellipse at 35% 35%, rgba(158, 196, 173, 0.16) 0%, transparent 62%)",
                 }}
               />
-              <svg viewBox="0 0 230 820" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
-                <path
-                  d="M2 16 C42 26, 76 68, 108 108 C138 146, 176 188, 202 242 V820"
-                  fill="none"
-                  stroke="#D4AF6A"
-                  strokeWidth="2.2"
-                />
-                <path
-                  d="M2 32 C38 42, 68 82, 98 120 C128 158, 164 196, 190 248 V820"
-                  fill="none"
-                  stroke="#D4AF6A"
-                  strokeWidth="0.9"
-                  strokeDasharray="4 4"
-                />
-              </svg>
-              <div className="absolute right-1 top-3 opacity-75">
-                <EnvelopeCornerSprig flipX className="w-28 h-28" />
-              </div>
-              <div className="absolute right-1 bottom-4 opacity-75">
-                <EnvelopeCornerSprig flipX flipY className="w-28 h-28" />
-              </div>
+              <CurtainZariEdgeTrim side="left" />
+              <CurtainWaistTassel side="left" />
             </motion.div>
-          </motion.div>
 
-          {/* STAGE 1–3 FOREGROUND: 3D Perspective Deep-Emerald Velvet Envelope */}
-          <div className="relative z-30 flex h-full w-full items-center justify-center px-5">
+            {/* RIGHT PLEATED EMERALD VELVET CURTAIN */}
+            <motion.div
+              initial={{ x: "0%", scaleX: 1, skewX: 0 }}
+              animate={
+                shouldReduceMotion
+                  ? hasCurtainsParted
+                    ? { opacity: 0 }
+                    : { opacity: 1 }
+                  : hasCurtainsParted
+                    ? {
+                        x: ["0%", "46%", "102%"],
+                        scaleX: [1, 0.92, 0.85],
+                        skewX: [0, 3, 0],
+                      }
+                    : { x: "0%", scaleX: 1, skewX: 0 }
+              }
+              transition={
+                shouldReduceMotion
+                  ? { duration: 0.8, ease: SERENE_EASE }
+                  : { duration: 2.5, times: [0, 0.45, 1], ease: SERENE_EASE }
+              }
+              style={{
+                transformOrigin: "right center",
+                backgroundImage: VELVET_PLEATS_BG,
+                boxShadow: "inset 16px 0 34px rgba(212, 175, 106, 0.18), -8px 0 28px rgba(0,0,0,0.45)",
+              }}
+              className="pointer-events-auto relative h-full w-[calc(50%+1px)] overflow-hidden border-l-[2px] border-[#D4AF6A]/85"
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(6,22,16,0.38) 0%, rgba(255,248,225,0.06) 36%, rgba(8,28,20,0.22) 72%, rgba(4,16,11,0.48) 100%)",
+                }}
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-40"
+                style={{
+                  background:
+                    "radial-gradient(ellipse at 65% 35%, rgba(158, 196, 173, 0.16) 0%, transparent 62%)",
+                }}
+              />
+              <CurtainZariEdgeTrim side="right" />
+              <CurtainWaistTassel side="right" />
+            </motion.div>
+
+            {/* Golden Center Seam Sacred Glow (brightens right before parting over closed curtains) */}
+            <motion.div
+              aria-hidden="true"
+              initial={{ opacity: 0.18 }}
+              animate={
+                hasCurtainsParted
+                  ? { opacity: 0 }
+                  : hasEnvelopeExited
+                    ? { opacity: 0.92 }
+                    : { opacity: 0.18 }
+              }
+              transition={{ duration: hasCurtainsParted ? 0.55 : 0.75, ease: SERENE_EASE }}
+              style={{
+                background:
+                  "radial-gradient(ellipse at 50% 48%, rgba(255, 230, 163, 0.78) 0%, rgba(255, 230, 163, 0.25) 35%, transparent 68%)",
+              }}
+              className="pointer-events-none absolute inset-y-0 left-1/2 w-24 -translate-x-1/2 blur-sm"
+            />
+            <motion.div
+              aria-hidden="true"
+              initial={{ opacity: 0.25 }}
+              animate={
+                hasCurtainsParted
+                  ? { opacity: 0 }
+                  : hasEnvelopeExited
+                    ? { opacity: 0.95 }
+                    : { opacity: 0.25 }
+              }
+              transition={{ duration: hasCurtainsParted ? 0.45 : 0.7, ease: SERENE_EASE }}
+              className="pointer-events-none absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 bg-gradient-to-b from-transparent via-[#FFE6A3] to-transparent shadow-[0_0_16px_2px_rgba(255,230,163,0.75)]"
+            />
+
+            {/* Subtle Ambient Golden Sparkles Drifting Slowly Over Closed Velvet Curtains */}
+            {!shouldReduceMotion && (
+              <motion.div
+                aria-hidden="true"
+                animate={{ opacity: hasCurtainsParted ? 0 : 1 }}
+                transition={{ duration: 0.8, ease: SERENE_EASE }}
+                className="pointer-events-none absolute inset-0 overflow-hidden"
+              >
+                {AMBIENT_MOTES.map((mote) => (
+                  <motion.span
+                    key={mote.id}
+                    initial={{ opacity: 0, y: 0, x: 0 }}
+                    animate={{
+                      opacity: [0, 0.62, 0.32, 0],
+                      y: [0, -40],
+                      x: [0, mote.driftX],
+                    }}
+                    transition={{
+                      duration: mote.duration,
+                      delay: mote.delay,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                    }}
+                    style={{
+                      left: mote.left,
+                      top: mote.top,
+                      width: mote.size,
+                      height: mote.size,
+                      background: "radial-gradient(circle, #FFF3D1 0%, #FFE6A3 62%, transparent 100%)",
+                      boxShadow: "0 0 10px rgba(255, 230, 163, 0.65)",
+                    }}
+                    className="absolute block rounded-full"
+                  />
+                ))}
+              </motion.div>
+            )}
+          </div>
+
+          {/* LAYER 3 (z-50): Luxury Emerald & Gold Envelope resting gently over the closed curtains */}
+          <div className="pointer-events-none fixed inset-0 z-50 flex h-full w-full items-center justify-center px-5">
             <motion.div
               animate={
-                hasCurtainsStarted
-                  ? { y: "45vh", scale: 1.06, opacity: 0 }
-                  : { y: "0vh", scale: 1, opacity: 1 }
+                shouldReduceMotion
+                  ? hasEnvelopeExited || hasCurtainsParted
+                    ? { opacity: 0 }
+                    : { opacity: 1 }
+                  : hasEnvelopeExited
+                    ? { y: 120, scale: 0.95, opacity: 0 }
+                    : { y: 0, scale: 1, opacity: 1 }
               }
-              transition={{ duration: 0.78, ease: SILK_EASE }}
+              transition={{ duration: shouldReduceMotion ? 0.6 : 0.9, ease: SERENE_EASE }}
               style={{ perspective: "1400px" }}
               className="relative w-full max-w-[368px]"
             >
-              {/* Physical 3D Envelope Shell */}
+              {/* Physical 3D Emerald Velvet Envelope Shell */}
               <div
                 style={{ transformStyle: "preserve-3d" }}
-                className="relative h-[456px] w-full rounded-[26px] border border-[#D4AF6A]/80 bg-[#0E3A2B] bg-gradient-to-b from-[#144533] via-[#0E3A2B] to-[#08261B] shadow-[0_30px_80px_rgba(0,0,0,0.75)]"
+                className="relative h-[456px] w-full rounded-[26px] border border-[#D4AF6A]/85 bg-[#0E3A2B] bg-gradient-to-b from-[#144533] via-[#0E3A2B] to-[#08261B] shadow-[0_30px_80px_rgba(0,0,0,0.75)]"
               >
                 {/* Double Antique-Gold Hairline Border Inside Envelope */}
                 <div className="pointer-events-none absolute inset-[6px] rounded-[21px] border border-[#D4AF6A]/55 z-10" />
@@ -571,90 +771,89 @@ export const OpeningReveal: React.FC<OpeningRevealProps> = ({
                   <EnvelopeCornerSprig flipX flipY className="w-16 h-16" />
                 </div>
 
-                {/* Inner Pocket Gold Radiant Glow (visible once 3D flap flips past 60deg) */}
+                {/* Soft Golden Light Spilling Upward From Inside Opened Envelope (Beat 2) */}
                 <motion.div
                   aria-hidden="true"
+                  initial={{ opacity: 0, scale: 0.92 }}
                   animate={
                     hasFlapLifted
-                      ? { opacity: 1, scale: 1.04 }
-                      : { opacity: 0, scale: 0.9 }
+                      ? { opacity: 0.95, scale: 1.05 }
+                      : { opacity: 0, scale: 0.92 }
                   }
-                  transition={{ duration: 0.55, delay: hasFlapLifted ? 0.25 : 0, ease: "easeOut" }}
+                  transition={{ duration: 1.05, delay: hasFlapLifted ? 0.2 : 0, ease: SERENE_EASE }}
                   style={{
                     background:
-                      "radial-gradient(circle at 50% 42%, #FFF3D1 0%, #E5C17B 42%, rgba(14,58,43,0) 78%)",
+                      "radial-gradient(ellipse at 50% 44%, #FFF6D6 0%, #FFE6A3 32%, rgba(212,175,106,0.35) 56%, rgba(14,58,43,0) 78%)",
                   }}
-                  className="pointer-events-none absolute inset-x-4 top-6 h-56 z-0 rounded-full blur-md"
+                  className="pointer-events-none absolute inset-x-3 -top-6 h-72 z-10 rounded-full blur-md"
                 />
 
-                {/* Top Edge of Inner Ivory-and-Gold Invitation Card Sliding Slightly Upward */}
+                {/* Warm Ivory Inner Lining Inside Pocket Cavity */}
                 <motion.div
                   aria-hidden="true"
-                  animate={
-                    hasFlapLifted
-                      ? { y: -38, opacity: 1 }
-                      : { y: 18, opacity: 0 }
-                  }
-                  transition={{ duration: 0.72, delay: hasFlapLifted ? 0.28 : 0, ease: SILK_EASE }}
-                  className="pointer-events-none absolute inset-x-6 top-16 h-48 z-10 rounded-t-[18px] border-2 border-[#D4AF6A] bg-gradient-to-b from-[#FBF8F1] via-[#F7EFE0] to-[#EADCB8] px-4 pt-4 text-center shadow-[0_-10px_28px_rgba(255,243,209,0.45)]"
-                >
-                  <div className="mx-auto h-full w-full rounded-t-[12px] border border-[#144533]/25 pt-3">
-                    <p
-                      dir="rtl"
-                      className="font-arabic text-lg text-[#144533]"
-                    >
-                      {weddingConfig.verses.bismillahArabic}
-                    </p>
-                    <p className="mt-1 font-sans text-[9.5px] font-semibold tracking-[0.22em] uppercase text-[#9A7638]">
-                      In the Name of Allah
-                    </p>
-                  </div>
-                </motion.div>
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: hasFlapLifted ? 0.95 : 0 }}
+                  transition={{ duration: 0.65, ease: SERENE_EASE }}
+                  className="pointer-events-none absolute inset-x-5 top-10 h-44 z-10 rounded-t-[16px] border border-[#D4AF6A]/65 bg-gradient-to-b from-[#FFF3D1] via-[#F7EAD0] to-[#144533]/40"
+                />
 
-                {/* Lower Emerald Pocket Cover (masked visually over the lower half of the inner card) */}
+                {/* Lower Velvet Pocket Body (Lower 55%) */}
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] z-20 overflow-hidden rounded-b-[26px] border-t border-[#D4AF6A]/60 bg-gradient-to-b from-[#0E3A2B] via-[#0B3023] to-[#072219]">
-                  {/* Subtle Lower Pocket Diagonal Seam Highlights */}
-                  <svg viewBox="0 0 368 250" className="h-full w-full opacity-45" preserveAspectRatio="none">
-                    <path d="M0 0 L184 96 L368 0" fill="none" stroke="#D4AF6A" strokeWidth="1" />
-                  </svg>
+                  <div
+                    className="h-full w-full opacity-[0.08]"
+                    style={{
+                      backgroundImage:
+                        "radial-gradient(circle at 12px 12px, #D4AF6A 1px, transparent 0)",
+                      backgroundSize: "24px 24px",
+                    }}
+                  />
                 </div>
 
-                {/* STAGE 3: Hinged 3D Top Emerald Triangular Flap (rotates 0deg -> 180deg) */}
+                {/* BEAT 2: Slow 3D Hinged Emerald Triangular Flap (1.0s - 2.3s, duration 1.3s) */}
                 <motion.div
                   initial={{ rotateX: 0 }}
-                  animate={hasFlapLifted ? { rotateX: 180 } : { rotateX: 0 }}
-                  transition={{ duration: 0.85, ease: SILK_EASE }}
+                  animate={
+                    hasFlapLifted && !shouldReduceMotion
+                      ? { rotateX: 180 }
+                      : { rotateX: 0 }
+                  }
+                  transition={{ duration: 1.3, ease: SERENE_EASE }}
                   style={{
                     transformOrigin: "top center",
                     transformStyle: "preserve-3d",
-                    willChange: "transform",
                   }}
                   className="pointer-events-none absolute inset-x-0 top-0 h-[50%] z-30"
                 >
-                  {/* Flap Front Face (Emerald Silk Triangle) */}
+                  {/* Flap Front Face (Deep Emerald Velvet Triangle with Gold Border) */}
                   <div
-                    style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" }}
+                    style={{ backfaceVisibility: "hidden" }}
                     className="absolute inset-0"
                   >
-                    <svg viewBox="0 0 368 228" className="h-full w-full drop-shadow-[0_12px_22px_rgba(0,0,0,0.48)]" preserveAspectRatio="none">
+                    <svg viewBox="0 0 368 228" preserveAspectRatio="none" className="h-full w-full drop-shadow-[0_12px_22px_rgba(0,0,0,0.5)]">
                       <defs>
-                        <linearGradient id="emeraldFlapFront" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor="#17513C" />
-                          <stop offset="100%" stopColor="#0E3A2B" />
+                        <linearGradient id="emeraldVelvetFlapGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                          <stop offset="0%" stopColor="#174D3A" />
+                          <stop offset="65%" stopColor="#103B2C" />
+                          <stop offset="100%" stopColor="#0A2B1F" />
                         </linearGradient>
                       </defs>
                       <path
-                        d="M1 22 C1 9, 9 1, 22 1 H346 C359 1, 367 9, 367 22 V32 L184 218 L1 32 Z"
-                        fill="url(#emeraldFlapFront)"
+                        d="M0 26 C0 11.6, 11.6 0, 26 0 H342 C356.4 0, 368 11.6, 368 26 V36 L184 218 L0 36 Z"
+                        fill="url(#emeraldVelvetFlapGrad)"
+                      />
+                      <path
+                        d="M4 34 L184 215 L364 34"
+                        fill="none"
                         stroke="#D4AF6A"
                         strokeWidth="1.6"
                       />
                       <path
-                        d="M12 24 V30 L184 205 L356 30 V24"
+                        d="M12 31 L184 205 L356 31"
                         fill="none"
-                        stroke="#FBF8F1"
-                        strokeOpacity="0.28"
-                        strokeWidth="1"
+                        stroke="#F4E6C5"
+                        strokeWidth="0.6"
+                        strokeDasharray="3 4"
+                        opacity="0.7"
                       />
                     </svg>
                   </div>
@@ -662,63 +861,68 @@ export const OpeningReveal: React.FC<OpeningRevealProps> = ({
                   {/* Flap Back Face (Warm Ivory & Gold Mughal Lattice Inner Lining) */}
                   <div
                     style={{
-                      transform: "rotateX(180deg)",
                       backfaceVisibility: "hidden",
-                      WebkitBackfaceVisibility: "hidden",
+                      transform: "rotateX(180deg)",
                     }}
                     className="absolute inset-0"
                   >
-                    <svg viewBox="0 0 368 228" className="h-full w-full" preserveAspectRatio="none">
+                    <svg viewBox="0 0 368 228" preserveAspectRatio="none" className="h-full w-full">
                       <defs>
-                        <pattern id="mughalLiningPattern" width="28" height="28" patternUnits="userSpaceOnUse">
-                          <path d="M14 2 L26 14 L14 26 L2 14 Z" fill="none" stroke="#D4AF6A" strokeOpacity="0.38" strokeWidth="0.8" />
-                          <circle cx="14" cy="14" r="1.5" fill="#D4AF6A" fillOpacity="0.45" />
+                        <pattern id="mughalLatticeLining" width="24" height="24" patternUnits="userSpaceOnUse">
+                          <path
+                            d="M12 0 L24 12 L12 24 L0 12 Z"
+                            fill="none"
+                            stroke="#D4AF6A"
+                            strokeWidth="0.8"
+                            opacity="0.48"
+                          />
+                          <circle cx="12" cy="12" r="2" fill="#D4AF6A" opacity="0.35" />
                         </pattern>
                       </defs>
                       <path
-                        d="M1 22 C1 9, 9 1, 22 1 H346 C359 1, 367 9, 367 22 V32 L184 218 L1 32 Z"
-                        fill="#FBF8F1"
+                        d="M0 26 C0 11.6, 11.6 0, 26 0 H342 C356.4 0, 368 11.6, 368 26 V36 L184 218 L0 36 Z"
+                        fill="#F8EED8"
                         stroke="#D4AF6A"
                         strokeWidth="1.6"
                       />
                       <path
                         d="M10 10 H358 V30 L184 206 L10 30 Z"
-                        fill="url(#mughalLiningPattern)"
+                        fill="url(#mughalLatticeLining)"
                       />
                     </svg>
                   </div>
                 </motion.div>
 
-                {/* STAGE 1–2: Horizontal Emerald Satin Ribbon Halves Tied Across Center Seam */}
+                {/* Horizontal Emerald Satin Ribbon Halves (fade gracefully on tap) */}
                 <div className="pointer-events-none absolute inset-x-0 top-[46%] -translate-y-1/2 z-40 flex h-8 overflow-visible">
                   <motion.div
                     animate={
                       isOpening
-                        ? { x: -165, rotate: -8, opacity: 0 }
+                        ? { x: -155, rotate: -6, opacity: 0 }
                         : { x: 0, rotate: 0, opacity: 1 }
                     }
-                    transition={{ duration: 0.48, ease: SILK_EASE }}
+                    transition={{ duration: 0.9, ease: SERENE_EASE }}
                     className="h-full w-1/2 border-y border-[#D4AF6A]/80 bg-gradient-to-r from-[#0B3022] via-[#1B5741] to-[#144533] shadow-[0_6px_14px_rgba(0,0,0,0.45)]"
                   />
                   <motion.div
                     animate={
                       isOpening
-                        ? { x: 165, rotate: 8, opacity: 0 }
+                        ? { x: 155, rotate: 6, opacity: 0 }
                         : { x: 0, rotate: 0, opacity: 1 }
                     }
-                    transition={{ duration: 0.48, ease: SILK_EASE }}
+                    transition={{ duration: 0.9, ease: SERENE_EASE }}
                     className="h-full w-1/2 border-y border-[#D4AF6A]/80 bg-gradient-to-l from-[#0B3022] via-[#1B5741] to-[#144533] shadow-[0_6px_14px_rgba(0,0,0,0.45)]"
                   />
                 </div>
 
-                {/* STAGE 1–2: Top Arabic Bismillah on Upper Flap (fades down at tap) */}
+                {/* BEAT 1 (0.0s - 0.85s): Top Arabic Bismillah softly fades downward */}
                 <motion.div
                   animate={
                     isOpening
-                      ? { opacity: 0, y: 18 }
+                      ? { opacity: 0, y: 14 }
                       : { opacity: 1, y: 0 }
                   }
-                  transition={{ duration: 0.4, ease: SILK_EASE }}
+                  transition={{ duration: 0.85, ease: SERENE_EASE }}
                   className="pointer-events-none absolute inset-x-6 top-8 z-40 text-center"
                 >
                   <p
@@ -730,45 +934,20 @@ export const OpeningReveal: React.FC<OpeningRevealProps> = ({
                   </p>
                 </motion.div>
 
-                {/* STAGE 1–2: Center Embossed Ivory-and-Gold Wax Seal + Champagne Shockwave */}
-                <div className="absolute left-1/2 top-[46%] z-50 -translate-x-1/2 -translate-y-1/2">
-                  {/* Champagne-Gold Shockwave Ring on Tap */}
+                {/* BEAT 1 (0.0s - 1.0s): Golden Wax Seal radiates halo & slowly dissolves */}
+                <div className="pointer-events-auto absolute left-1/2 top-[46%] z-50 -translate-x-1/2 -translate-y-1/2">
                   <motion.span
                     aria-hidden="true"
                     initial={{ scale: 1, opacity: 0 }}
                     animate={
                       isOpening
-                        ? { scale: [1, 2.3], opacity: [0.9, 0] }
+                        ? { scale: [1, 1.95], opacity: [0.85, 0] }
                         : { scale: 1, opacity: 0 }
-                  }
-                    transition={{ duration: 0.48, ease: "easeOut" }}
-                    className="pointer-events-none absolute inset-0 rounded-full border-2 border-[#E6C682]"
+                    }
+                    transition={{ duration: 1.0, ease: SERENE_EASE }}
+                    className="pointer-events-none absolute inset-0 rounded-full border-2 border-[#FFE6A3]"
                   />
 
-                  {/* Wax Seal Sparks Burst on Tap */}
-                  {isOpening && !shouldReduceMotion && (
-                    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-                      {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
-                        const rad = (deg * Math.PI) / 180;
-                        return (
-                          <motion.span
-                            key={deg}
-                            initial={{ x: 0, y: 0, scale: 1, opacity: 1 }}
-                            animate={{
-                              x: Math.cos(rad) * 52,
-                              y: Math.sin(rad) * 52,
-                              scale: 0,
-                              opacity: 0,
-                            }}
-                            transition={{ duration: 0.45, ease: "easeOut" }}
-                            className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FFF3D1]"
-                          />
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  {/* Stationary hit target so click/tap detection is rock-solid while emblem pulses */}
                   <button
                     type="button"
                     onClick={handleTriggerOpen}
@@ -779,15 +958,15 @@ export const OpeningReveal: React.FC<OpeningRevealProps> = ({
                     <motion.div
                       animate={
                         isOpening
-                          ? { scale: [1, 1.25, 1.4], opacity: 0 }
+                          ? { scale: 1.18, opacity: 0 }
                           : shouldReduceMotion
                             ? { scale: 1, opacity: 1 }
                             : { scale: [1, 1.05, 1], opacity: 1 }
                       }
                       transition={
                         isOpening
-                          ? { duration: 0.46, ease: SILK_EASE }
-                          : { duration: 2.6, repeat: Infinity, ease: "easeInOut" }
+                          ? { duration: 1.0, ease: SERENE_EASE }
+                          : { duration: 3.0, repeat: Infinity, ease: "easeInOut" }
                       }
                       className="pointer-events-none h-full w-full"
                       style={{
@@ -799,14 +978,14 @@ export const OpeningReveal: React.FC<OpeningRevealProps> = ({
                   </button>
                 </div>
 
-                {/* STAGE 1–2: Couple Names, Subtitle & CTA Pill on Lower Velvet Pocket */}
+                {/* BEAT 1 (0.0s - 0.85s): Couple Names, Subtitle & CTA Pill fade gently downward */}
                 <motion.div
                   animate={
                     isOpening
-                      ? { opacity: 0, y: 18 }
+                      ? { opacity: 0, y: 14 }
                       : { opacity: 1, y: 0 }
                   }
-                  transition={{ duration: 0.4, ease: SILK_EASE }}
+                  transition={{ duration: 0.85, ease: SERENE_EASE }}
                   className="pointer-events-none absolute inset-x-4 bottom-7 z-40 flex flex-col items-center text-center"
                 >
                   <h1
@@ -822,12 +1001,10 @@ export const OpeningReveal: React.FC<OpeningRevealProps> = ({
                     </span>{" "}
                     {weddingConfig.couple.brideFirstName}
                   </h1>
-
                   <p className="mt-1 font-sans text-[10.5px] font-medium tracking-[0.2em] uppercase text-[#D8E5DD]">
                     NIKAH &amp; DAWAT-E-WALIMA • 10 &amp; 11 JAN 2027
                   </p>
 
-                  {/* Interactive Tap-to-Open Pill Button with Periodic Sheen */}
                   <button
                     type="button"
                     onClick={handleTriggerOpen}
@@ -838,7 +1015,7 @@ export const OpeningReveal: React.FC<OpeningRevealProps> = ({
                       <motion.span
                         aria-hidden="true"
                         animate={{ x: ["-130%", "220%"] }}
-                        transition={{ duration: 2.2, repeat: Infinity, repeatDelay: 2.0, ease: "easeInOut" }}
+                        transition={{ duration: 2.6, repeat: Infinity, repeatDelay: 2.2, ease: "easeInOut" }}
                         className="pointer-events-none absolute inset-y-0 left-0 w-10 -skew-x-12 bg-gradient-to-r from-transparent via-white/75 to-transparent"
                       />
                     )}
@@ -857,28 +1034,11 @@ export const OpeningReveal: React.FC<OpeningRevealProps> = ({
             </motion.div>
           </div>
 
-          {/* STAGE 4: Full-Viewport GPU 2D Canvas Particle Burst */}
+          {/* LAYER 4 (z-[60]): Slow-Motion Jasmine Petals & Golden Light Dust <canvas> */}
           <canvas
             ref={canvasRef}
             aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-40 h-full w-full"
-          />
-
-          {/* STAGE 5 PEAK (~1.85s): Dreamy Champagne-Gold Bokeh Glow Veil */}
-          <motion.div
-            aria-hidden="true"
-            initial={{ opacity: 0 }}
-            animate={
-              hasCurtainsStarted
-                ? { opacity: [0, 0.8, 0] }
-                : { opacity: 0 }
-            }
-            transition={{ duration: 0.9, delay: hasCurtainsStarted ? 0.25 : 0, times: [0, 0.52, 1], ease: "easeInOut" }}
-            style={{
-              background:
-                "radial-gradient(circle at 50% 48%, rgba(255, 243, 209, 0.95) 0%, rgba(229, 193, 123, 0.72) 48%, rgba(251, 248, 241, 0.35) 100%)",
-            }}
-            className="pointer-events-none fixed inset-0 z-40"
+            className="pointer-events-none fixed inset-0 z-[60] h-full w-full"
           />
 
           {/* Top-Right Audio Toggle */}
@@ -889,7 +1049,7 @@ export const OpeningReveal: React.FC<OpeningRevealProps> = ({
               onToggleAudio();
             }}
             aria-label={audioEnabled ? "Mute Wedding Nasheed" : "Play Wedding Nasheed"}
-            className="fixed top-4 right-4 z-50 flex h-10 w-10 items-center justify-center rounded-lg border border-[#FBF8F1]/55 bg-[#0E3A2B]/90 backdrop-blur-md text-[#FBF8F1] shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:bg-[#144533] transition-colors cursor-pointer"
+            className="pointer-events-auto fixed top-4 right-4 z-[70] flex h-10 w-10 items-center justify-center rounded-lg border border-[#FBF8F1]/55 bg-[#0E3A2B]/90 backdrop-blur-md text-[#FBF8F1] shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:bg-[#144533] transition-colors cursor-pointer"
           >
             {audioEnabled ? (
               <Volume2 className="w-4 h-4 animate-pulse" />
@@ -898,7 +1058,7 @@ export const OpeningReveal: React.FC<OpeningRevealProps> = ({
             )}
           </button>
 
-          {/* Subtle Skip Button (0.4s after tap) */}
+          {/* Quiet Skip Pill (0.6s after tap) */}
           {showSkip && (
             <motion.button
               type="button"
@@ -907,7 +1067,7 @@ export const OpeningReveal: React.FC<OpeningRevealProps> = ({
               whileHover={{ opacity: 1 }}
               onClick={finishRevealNow}
               aria-label="Skip opening reveal animation"
-              className="fixed bottom-6 right-5 z-50 inline-flex items-center gap-1 rounded-full border border-[#D4AF6A]/65 bg-[#0E3A2B]/85 px-4 py-1.5 font-sans text-[11px] font-medium tracking-[0.16em] uppercase text-[#FBF8F1] backdrop-blur-md shadow-md cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C682]"
+              className="pointer-events-auto fixed bottom-6 right-5 z-[70] inline-flex items-center gap-1 rounded-full border border-[#D4AF6A]/65 bg-[#0E3A2B]/85 px-4 py-1.5 font-sans text-[11px] font-medium tracking-[0.16em] uppercase text-[#FBF8F1] backdrop-blur-md shadow-md cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C682]"
             >
               <span>Skip</span>
               <ArrowRight className="w-3.5 h-3.5 text-[#E6C682]" />

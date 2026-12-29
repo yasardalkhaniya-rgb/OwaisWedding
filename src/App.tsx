@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { Volume2, VolumeX } from "lucide-react";
 import { OpeningReveal } from "./components/OpeningReveal";
 import { HeroSection } from "./components/HeroSection";
@@ -14,8 +15,10 @@ import { weddingConfig } from "./data/weddingConfig";
 
 export const App: React.FC = () => {
   const [gateOpen, setGateOpen] = useState(false);
+  const [curtainsParting, setCurtainsParting] = useState(false);
   const [audioEnabled, setAudioEnabled] = useState(false);
   const [venueEventId, setVenueEventId] = useState<"nikah" | "walima">("nikah");
+  const shouldReduceMotion = useReducedMotion();
 
   // Lock page scrolling while entry gate is closed
   useEffect(() => {
@@ -43,17 +46,18 @@ export const App: React.FC = () => {
 
   const handleStartAudio = () => {
     if (!audioEnabled) {
-      void ambientAudio.start(800).then((started) => {
+      void ambientAudio.start(1800).then((started) => {
         if (started) setAudioEnabled(true);
       });
     }
   };
 
   const handleEnterInvitation = () => {
+    setCurtainsParting(true);
     setGateOpen(true);
     window.scrollTo({ top: 0, behavior: "auto" });
     if (!audioEnabled && !ambientAudio.isPlaying()) {
-      void ambientAudio.start(800).then((started) => {
+      void ambientAudio.start(1800).then((started) => {
         if (started) setAudioEnabled(true);
       });
     }
@@ -72,6 +76,7 @@ export const App: React.FC = () => {
   const handleReplayGate = () => {
     ambientAudio.reset();
     setAudioEnabled(false);
+    setCurtainsParting(false);
     setGateOpen(false);
     window.scrollTo({ top: 0, behavior: "auto" });
   };
@@ -103,12 +108,13 @@ export const App: React.FC = () => {
         }}
       />
 
-      {/* 5-Stage Cinematic 3D Blooming Envelope & Curtain Archway Reveal */}
+      {/* Unhurried, Heartfelt Envelope & Royal Velvet Curtain Reveal */}
       <OpeningReveal
         isOpen={gateOpen}
         audioEnabled={audioEnabled}
         onToggleAudio={handleToggleAudio}
         onStartAudio={handleStartAudio}
+        onCurtainsPart={() => setCurtainsParting(true)}
         onEnter={handleEnterInvitation}
       />
 
@@ -130,8 +136,14 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* Single Continuous Scroll Invitation Column in Luminous Ivory framed by Royal Forest Green */}
-      <main className="relative mx-auto w-full max-w-[460px] min-h-dvh overflow-x-clip bg-[#FAF6EB] bg-gradient-to-b from-[#FFFDF8] via-[#FAF6EB] to-[#F1E8D4] sm:rounded-[34px] sm:border-2 sm:border-[#D4B679]/55 sm:shadow-[0_32px_90px_rgba(0,0,0,0.68)]">
+      {/* Single Continuous Scroll Invitation Column (rendered & ready underneath curtains from second 0) */}
+      <motion.main
+        initial={false}
+        animate={shouldReduceMotion || gateOpen || curtainsParting ? { scale: 1 } : { scale: 0.96 }}
+        transition={{ duration: 2.2, ease: [0.25, 0.1, 0.25, 1] }}
+        style={{ transformOrigin: "50% 360px" }}
+        className="relative mx-auto w-full max-w-[460px] min-h-dvh overflow-x-clip bg-[#FAF6EB] bg-gradient-to-b from-[#FFFDF8] via-[#FAF6EB] to-[#F1E8D4] sm:rounded-[34px] sm:border-2 sm:border-[#D4B679]/55 sm:shadow-[0_32px_90px_rgba(0,0,0,0.68)]"
+      >
         {/* Ivory organza texture overlay separated from background gradient */}
         <div className="pointer-events-none absolute inset-0 organza-grain z-0" />
 
@@ -141,8 +153,8 @@ export const App: React.FC = () => {
         {/* Continuous Double Hairline Royal Forest Frame inside scroll canvas */}
         <div className="pointer-events-none absolute inset-3 rounded-[26px] border border-[#1A4A34]/30 z-10" />
 
-        {/* Section 1: Bismillah, Surah 78:8, Union of Two Souls, Countdown & Mosque Skyline */}
-        <HeroSection gateOpen={gateOpen} onScrollNext={handleScrollToCouple} />
+        {/* Section 1: Rendered underneath curtains at opacity: 1 so velvet drapes open directly onto the live Hero */}
+        <HeroSection gateOpen={true} onScrollNext={handleScrollToCouple} />
 
         <WavyScrollDivider />
 
@@ -172,7 +184,7 @@ export const App: React.FC = () => {
           onSelectId={setVenueEventId}
           onReplayGate={handleReplayGate}
         />
-      </main>
+      </motion.main>
 
       <span className="sr-only">
         {weddingConfig.couple.groomFirstName} and {weddingConfig.couple.brideFirstName} — Nikah and
