@@ -1,45 +1,25 @@
-/**
- * Leading-silence trim offset in seconds for `wedding-nasheed.mp3`.
- * Verified via audio inspection: vocals begin immediately at 00:00.
- */
-export const START_OFFSET_SECONDS = 0;
-
-const INITIAL_TAP_VOLUME = 0.45;
-const TARGET_VOLUME = 0.85;
+import weddingNasheedUrl from "../assets/wedding-nasheed.mp3";
 
 /**
- * Controls the single persistent root-mounted `<audio>` element for
- * Muhammad Al Muqit's Wedding Nasheed:
- * - Buffers audio immediately on mount (`attachElement` calls `.load()` once)
- * - Plays synchronously inside the user tap gesture (zero delay)
- * - Starts audibly at `0.45` and ramps smoothly to `0.85` over `500ms`
- * - Supports seamless mute/unmute, replay reset, and visibility pause/resume
+ * Plays Muhammad Al Muqit's Wedding Nasheed using HTML5 Audio.
+ * Supports synchronous playback trigger on tap, optional smooth volume fade-in,
+ * continuous looping, seamless mute/unmute resumption, and tab-visibility pausing.
  */
 class WeddingNasheedPlayer {
   private audio: HTMLAudioElement | null = null;
   private playing = false;
   private fadeRafId: number | null = null;
 
-  public attachElement(el: HTMLAudioElement | null): void {
-    if (this.audio === el) return;
-    this.audio = el;
-    if (el) {
+  private ensureAudio(): HTMLAudioElement | null {
+    if (typeof window === "undefined") return null;
+    if (!this.audio) {
+      const el = new Audio(weddingNasheedUrl);
       el.loop = true;
       el.preload = "auto";
-      try {
-        el.volume = TARGET_VOLUME;
-      } catch {
-        // Ignore read-only volume on restricted mobile browsers
-      }
-      // Pre-buffer first frames immediately on mount before user taps
-      if (el.readyState === 0) {
-        try {
-          el.load();
-        } catch {
-          // Ignore load errors during teardown
-        }
-      }
+      el.volume = 0.85;
+      this.audio = el;
     }
+    return this.audio;
   }
 
   private cancelFade(): void {
@@ -53,83 +33,62 @@ class WeddingNasheedPlayer {
     return this.playing && Boolean(this.audio && !this.audio.paused);
   }
 
-  /**
-   * Must be called synchronously on the very first line of the tap/click handler.
-   * Starts `el.play()` immediately at `0.45` volume (or `0.85` when `fadeInMs === 0`)
-   * without deferring behind React state updates, timers, or video playback.
-   */
-  public start(fadeInMs = 0): Promise<boolean> {
-    const el = this.audio;
-    if (!el) return Promise.resolve(false);
-
-    if (!el.paused && this.playing) {
-      return Promise.resolve(true);
-    }
+  public async start(fadeInMs = 0): Promise<boolean> {
+    const el = this.ensureAudio();
+    if (!el) return false;
 
     this.cancelFade();
+    const targetVolume = 0.85;
 
-    if (START_OFFSET_SECONDS > 0 && el.currentTime < START_OFFSET_SECONDS) {
+    if (fadeInMs > 0) {
       try {
-        el.currentTime = START_OFFSET_SECONDS;
+        el.volume = 0;
       } catch {
-        // Ignore if seekable metadata isn't ready yet
+        // Some mobile browsers treat HTMLAudioElement.volume as read-only
+      }
+    } else {
+      try {
+        el.volume = targetVolume;
+      } catch {
+        // Ignore read-only volume
       }
     }
 
-    const startVol = fadeInMs > 0 ? INITIAL_TAP_VOLUME : TARGET_VOLUME;
     try {
-      el.volume = startVol;
-    } catch {
-      // Some mobile browsers treat HTMLAudioElement.volume as read-only
-    }
-
-    let playPromise: Promise<void> | undefined;
-    try {
-      playPromise = el.play();
+      const playPromise = el.play();
       this.playing = true;
+
+      if (fadeInMs > 0 && typeof window !== "undefined") {
+        const startTime = performance.now();
+        const step = (now: number) => {
+          if (!this.playing || !this.audio || this.audio.paused) {
+            this.fadeRafId = null;
+            return;
+          }
+          const progress = Math.min(1, (now - startTime) / fadeInMs);
+          const nextVol = targetVolume * progress;
+          try {
+            this.audio.volume = nextVol;
+          } catch {
+            this.fadeRafId = null;
+            return;
+          }
+          if (progress < 1) {
+            this.fadeRafId = window.requestAnimationFrame(step);
+          } else {
+            this.fadeRafId = null;
+          }
+        };
+        this.fadeRafId = window.requestAnimationFrame(step);
+      }
+
+      await playPromise;
+      return true;
     } catch {
+      this.cancelFade();
       this.playing = false;
-      return Promise.resolve(false);
+      return false;
     }
-
-    if (fadeInMs > 0 && typeof window !== "undefined") {
-      const startTime = performance.now();
-      const step = (now: number) => {
-        if (!this.playing || !this.audio || this.audio.paused) {
-          this.fadeRafId = null;
-          return;
-        }
-        const progress = Math.min(1, (now - startTime) / fadeInMs);
-        const nextVol = INITIAL_TAP_VOLUME + (TARGET_VOLUME - INITIAL_TAP_VOLUME) * progress;
-        try {
-          this.audio.volume = nextVol;
-        } catch {
-          this.fadeRafId = null;
-          return;
-        }
-        if (progress < 1) {
-          this.fadeRafId = window.requestAnimationFrame(step);
-        } else {
-          this.fadeRafId = null;
-        }
-      };
-      this.fadeRafId = window.requestAnimationFrame(step);
-    }
-
-    if (!playPromise) {
-      return Promise.resolve(true);
-    }
-
-    return playPromise
-      .then(() => {
-        this.playing = true;
-        return true;
-      })
-      .catch(() => {
-        this.cancelFade();
-        this.playing = false;
-        return false;
-      });
   }
 
   public stop(): void {
@@ -144,7 +103,7 @@ class WeddingNasheedPlayer {
     this.stop();
     if (this.audio) {
       try {
-        this.audio.currentTime = START_OFFSET_SECONDS;
+        this.audio.currentTime = 0;
       } catch {
         // Ignore if metadata not yet loaded
       }

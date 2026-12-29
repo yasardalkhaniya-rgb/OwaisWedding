@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Volume2, VolumeX } from "lucide-react";
 import { OpeningCurtain } from "./components/OpeningCurtain";
@@ -12,24 +12,13 @@ import { Atmospheric3DBackdrop } from "./components/ornaments/Atmospheric3DBackd
 import { WavyScrollDivider } from "./components/ornaments/Typography3D";
 import { ambientAudio } from "./utils/ambientAudio";
 import { weddingConfig } from "./data/weddingConfig";
-import weddingNasheedUrl from "./assets/wedding-nasheed.mp3";
 
 export const App: React.FC = () => {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const [curtainsVisible, setCurtainsVisible] = useState(true);
   const [scrollLocked, setScrollLocked] = useState(true);
   const [cardArrived, setCardArrived] = useState(false);
   const [audioEnabled, setAudioEnabled] = useState(false);
   const [venueEventId, setVenueEventId] = useState<"nikah" | "walima">("nikah");
-
-  // Bind & pre-buffer persistent root <audio> element once on initial mount
-  useEffect(() => {
-    ambientAudio.attachElement(audioRef.current);
-    return () => {
-      ambientAudio.stop();
-      ambientAudio.attachElement(null);
-    };
-  }, []);
 
   // Lock page vertical scrolling while curtains hold closed
   useEffect(() => {
@@ -55,11 +44,13 @@ export const App: React.FC = () => {
     };
   }, [audioEnabled, scrollLocked]);
 
-  // Trigger persistent root <audio> synchronously inside tap handler (0.45 -> 0.85 over 0.5s)
+  // Start Wedding Nasheed synchronously inside tap handler with smooth 1.8s 0 -> target fade
   const handleStartAudio = () => {
-    void ambientAudio.start(500).then((started) => {
-      if (started) setAudioEnabled(true);
-    });
+    if (!audioEnabled) {
+      void ambientAudio.start(1800).then((started) => {
+        if (started) setAudioEnabled(true);
+      });
+    }
   };
 
   const handleCardArrive = () => {
@@ -74,6 +65,11 @@ export const App: React.FC = () => {
     setCardArrived(true);
     setScrollLocked(false);
     setCurtainsVisible(false);
+    if (!audioEnabled && !ambientAudio.isPlaying()) {
+      void ambientAudio.start(1800).then((started) => {
+        if (started) setAudioEnabled(true);
+      });
+    }
   };
 
   const handleToggleAudio = async () => {
@@ -113,16 +109,6 @@ export const App: React.FC = () => {
 
   return (
     <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#FBF8F1] sm:bg-[#0B2419] sm:py-5 sm:px-4">
-      {/* Persistent root-level Wedding Nasheed element mounted & preloaded from initial render */}
-      <audio
-        ref={audioRef}
-        src={weddingNasheedUrl}
-        preload="auto"
-        loop
-        playsInline
-        className="hidden"
-      />
-
       {/* Desktop atmospheric Royal Forest Green & Ivory glow surround */}
       <div
         className="pointer-events-none fixed inset-0 hidden sm:block"
