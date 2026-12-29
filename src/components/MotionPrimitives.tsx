@@ -10,7 +10,7 @@ export const SILK_EASE = [0.22, 1, 0.36, 1] as const;
  */
 export const SAFE_VIEWPORT = {
   once: true,
-  amount: "some" as const,
+  amount: 0.1,
   margin: "0px 0px -30px 0px",
 };
 
@@ -52,9 +52,9 @@ export const SlideInFromSide: React.FC<SlideInFromSideProps> = ({
       {...(immediate
         ? { animate: { x: 0, opacity: 1 } }
         : {
-            whileInView: { x: 0, opacity: 1 },
-            viewport: SAFE_VIEWPORT,
-          })}
+          whileInView: { x: 0, opacity: 1 },
+          viewport: SAFE_VIEWPORT,
+        })}
       transition={{ duration: 0.85, ease: SILK_EASE, delay }}
       style={{ willChange: "transform, opacity" }}
       className={className}
@@ -107,22 +107,22 @@ export const ScriptInkReveal: React.FC<ScriptInkRevealProps> = ({
       }}
       {...(immediate
         ? {
-            animate: {
-              opacity: 1,
-              x: 0,
-              y: 0,
-              scale: 1,
-            },
-          }
+          animate: {
+            opacity: 1,
+            x: 0,
+            y: 0,
+            scale: 1,
+          },
+        }
         : {
-            whileInView: {
-              opacity: 1,
-              x: 0,
-              y: 0,
-              scale: 1,
-            },
-            viewport: SAFE_VIEWPORT,
-          })}
+          whileInView: {
+            opacity: 1,
+            x: 0,
+            y: 0,
+            scale: 1,
+          },
+          viewport: SAFE_VIEWPORT,
+        })}
       transition={{ duration: 0.9, ease: SILK_EASE, delay }}
       style={{ willChange: "transform, opacity" }}
       className={className}
@@ -167,9 +167,9 @@ export const FadeBlurInOut: React.FC<FadeBlurInOutProps> = ({
       {...(immediate
         ? { animate: { opacity: 1, x: 0, y: 0 } }
         : {
-            whileInView: { opacity: 1, x: 0, y: 0 },
-            viewport: SAFE_VIEWPORT,
-          })}
+          whileInView: { opacity: 1, x: 0, y: 0 },
+          viewport: SAFE_VIEWPORT,
+        })}
       exit={{ opacity: 0, x: xExit, y: yExit }}
       transition={{ duration: 0.55, ease: SILK_EASE, delay }}
       style={{ willChange: "transform, opacity" }}
@@ -233,9 +233,9 @@ export const StaggerTextLines: React.FC<StaggerTextLinesProps> = ({
       {...(immediate
         ? { animate: "visible" }
         : {
-            whileInView: "visible",
-            viewport: SAFE_VIEWPORT,
-          })}
+          whileInView: "visible",
+          viewport: SAFE_VIEWPORT,
+        })}
       className={className}
     >
       {children}
@@ -299,9 +299,9 @@ export const FlyingElement: React.FC<FlyingElementProps> = ({
       {...(immediate
         ? { animate: { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1 } }
         : {
-            whileInView: { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1 },
-            viewport: SAFE_VIEWPORT,
-          })}
+          whileInView: { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1 },
+          viewport: SAFE_VIEWPORT,
+        })}
       transition={{ duration: 0.85, ease: SILK_EASE, delay }}
       className={className}
     >
@@ -361,27 +361,27 @@ export const AmbientFloatingPetals: React.FC = () => {
         const shapeStyle =
           p.kind === "petal"
             ? {
-                width: p.size,
-                height: p.size * 1.35,
-                borderRadius: "65% 35% 65% 35%",
-                background: "radial-gradient(circle at 30% 30%, #FFFDF8 0%, #EFE2C4 85%)",
-                boxShadow: "0 0 8px rgba(250,246,235,0.45)",
-              }
+              width: p.size,
+              height: p.size * 1.35,
+              borderRadius: "65% 35% 65% 35%",
+              background: "radial-gradient(circle at 30% 30%, #FFFDF8 0%, #EFE2C4 85%)",
+              boxShadow: "0 0 8px rgba(250,246,235,0.45)",
+            }
             : p.kind === "leaf"
               ? {
-                  width: p.size * 0.85,
-                  height: p.size * 1.5,
-                  borderRadius: "0 85% 0 85%",
-                  background: "linear-gradient(135deg, #3A7257 0%, #1F513A 100%)",
-                  opacity: 0.65,
-                }
+                width: p.size * 0.85,
+                height: p.size * 1.5,
+                borderRadius: "0 85% 0 85%",
+                background: "linear-gradient(135deg, #3A7257 0%, #1F513A 100%)",
+                opacity: 0.65,
+              }
               : {
-                  width: p.size,
-                  height: p.size,
-                  borderRadius: "9999px",
-                  background: "radial-gradient(circle at 35% 35%, #FFFDF7 0%, #D4B679 75%)",
-                  boxShadow: "0 0 10px rgba(212,182,121,0.65)",
-                };
+                width: p.size,
+                height: p.size,
+                borderRadius: "9999px",
+                background: "radial-gradient(circle at 35% 35%, #FFFDF7 0%, #D4B679 75%)",
+                boxShadow: "0 0 10px rgba(212,182,121,0.65)",
+              };
 
         return (
           <motion.span
