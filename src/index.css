@@ -8,20 +8,20 @@
   --font-arabic: "Amiri", "Times New Roman", serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
 
-  /* Bespoke Royal Forest Green & Luminous Ivory Palette */
+  /* Bespoke Royal Forest Emerald & Luminous Ivory Palette */
   --color-forest-night: #081c13;
-  --color-forest-deep: #113525;
+  --color-forest-deep: #113d2e;
   --color-forest-royal: #1a4a34;
   --color-forest-velvet: #225c42;
   --color-forest-sage: #387156;
   --color-forest-ink: #102f21;
   --color-forest-muted: #3d6350;
-  --color-ivory-pure: #fffdf8;
+  --color-ivory-pure: #fbf8f1;
   --color-ivory: #faf6eb;
   --color-ivory-cream: #f2ead8;
   --color-ivory-border: #dfd1b4;
-  --color-gold-zari: #b8924a;
-  --color-gold-soft: #d4b679;
+  --color-gold-zari: #9a7638;
+  --color-gold-soft: #e6c682;
 }
 
 @layer base {
@@ -72,126 +72,66 @@
 .organza-grain {
   background-image:
     radial-gradient(rgba(26, 74, 52, 0.05) 0.8px, transparent 0),
-    radial-gradient(rgba(184, 146, 74, 0.055) 0.8px, transparent 0);
+    radial-gradient(rgba(154, 118, 56, 0.055) 0.8px, transparent 0);
   background-size: 22px 22px, 30px 30px;
   background-position: 0 0, 11px 14px;
 }
 
-/* Metallic Shimmer Sweep Glaze (4s diagonal light sweep + contrast-safe stops) */
-@keyframes zariShimmer {
-  0% {
-    background-position: -180% 0;
+/* Safe Solid-Color Shimmer & Soft Glow (NEVER uses color: transparent / background-clip: text) */
+@keyframes goldGlowPulse {
+  0%, 100% {
+    filter: brightness(1) drop-shadow(0 2px 6px rgba(17, 61, 46, 0.16));
   }
-  100% {
-    background-position: 220% 0;
+  50% {
+    filter: brightness(1.12) drop-shadow(0 3px 12px rgba(154, 118, 56, 0.36));
   }
 }
 
-@keyframes goldShimmerSweep {
-  0% {
-    background-position: 200% center;
+@keyframes goldGlowIvoryPulse {
+  0%, 100% {
+    filter: brightness(1) drop-shadow(0 2px 10px rgba(8, 28, 19, 0.5));
   }
-  100% {
-    background-position: -200% center;
+  50% {
+    filter: brightness(1.12) drop-shadow(0 3px 16px rgba(230, 198, 130, 0.42));
   }
 }
 
 .gold-shimmer {
-  background: linear-gradient(
-    120deg,
-    #113525 0%,
-    #1c533a 32%,
-    #a8823c 47%,
-    #e5c687 50%,
-    #a8823c 53%,
-    #1c533a 68%,
-    #113525 100%
-  );
-  background-size: 220% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  text-shadow: none;
-  animation: goldShimmerSweep 4s linear infinite;
-  filter: drop-shadow(0 2px 8px rgba(17, 53, 37, 0.16));
+  color: #113d2e;
+  text-shadow: 0 1px 0 rgba(251, 248, 241, 0.85), 0 2px 10px rgba(154, 118, 56, 0.2);
+  animation: goldGlowPulse 4s ease-in-out infinite;
+}
+
+.gold-shimmer-antique {
+  color: #9a7638;
+  text-shadow: 0 1px 0 rgba(251, 248, 241, 0.85), 0 2px 10px rgba(154, 118, 56, 0.24);
+  animation: goldGlowPulse 4s ease-in-out infinite;
 }
 
 .gold-shimmer-ivory {
-  background: linear-gradient(
-    120deg,
-    #faf6eb 0%,
-    #e8d5ab 34%,
-    #fffdf8 48%,
-    #ffeab8 52%,
-    #e8d5ab 66%,
-    #faf6eb 100%
-  );
-  background-size: 220% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  text-shadow: none;
-  animation: goldShimmerSweep 4s linear infinite;
-  filter: drop-shadow(0 3px 12px rgba(250, 246, 235, 0.25));
-}
-
-.forest-shimmer-text {
-  background: linear-gradient(
-    115deg,
-    #0e2d1f 14%,
-    #1b4d38 36%,
-    #7a5b21 50%,
-    #16402e 66%,
-    #0e2d1f 88%
-  );
-  background-size: 220% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  text-shadow: none;
-  animation: zariShimmer 4s linear infinite;
-  filter: drop-shadow(0 2px 6px rgba(17, 53, 37, 0.14));
-}
-
-.zari-shimmer-text {
-  background: linear-gradient(
-    115deg,
-    #d4b679 12%,
-    #fffdf8 34%,
-    #d8e6dd 50%,
-    #f3e7ce 66%,
-    #d4b679 88%
-  );
-  background-size: 220% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  text-shadow: none;
-  animation: zariShimmer 4s linear infinite;
-  filter: drop-shadow(0 4px 14px rgba(250, 246, 235, 0.25));
+  color: #e6c682;
+  text-shadow: 0 2px 12px rgba(8, 28, 19, 0.65);
+  animation: goldGlowIvoryPulse 4s ease-in-out infinite;
 }
 
 .font-3d-forest {
   text-shadow:
-    0 1px 0 rgba(255, 253, 248, 0.85),
-    0 4px 12px rgba(17, 53, 37, 0.16),
-    0 10px 22px rgba(17, 53, 37, 0.09);
+    0 1px 0 rgba(251, 248, 241, 0.85),
+    0 4px 12px rgba(17, 61, 46, 0.16);
 }
 
 .font-3d-ivory {
   text-shadow:
-    0 1px 0 rgba(255, 253, 248, 0.35),
-    0 4px 14px rgba(7, 22, 15, 0.72),
-    0 10px 26px rgba(17, 53, 37, 0.4);
+    0 1px 0 rgba(251, 248, 241, 0.3),
+    0 4px 14px rgba(7, 22, 15, 0.72);
 }
 
-/* Subtle calligraphic glow shadow for Great Vibes names & display titles */
 .script-shadow-forest {
-  filter: drop-shadow(0 2px 6px rgba(17, 53, 37, 0.18)) drop-shadow(0 1px 0 rgba(212, 182, 121, 0.4));
+  text-shadow: 0 1px 0 rgba(251, 248, 241, 0.8), 0 2px 8px rgba(17, 61, 46, 0.14);
 }
 
 .script-shadow-ivory {
-  filter: drop-shadow(0 3px 12px rgba(8, 28, 19, 0.55)) drop-shadow(0 0 18px rgba(212, 182, 121, 0.24));
+  text-shadow: 0 2px 12px rgba(8, 28, 19, 0.6), 0 0 16px rgba(230, 198, 130, 0.22);
 }
 
 /* Gentle 3D cloud & lantern sway animations */
@@ -206,10 +146,10 @@
 
 @keyframes lanternSway {
   0%, 100% {
-    transform: rotate(-2.5deg);
+    transform: rotate(-3deg);
   }
   50% {
-    transform: rotate(2.5deg);
+    transform: rotate(3deg);
   }
 }
 
@@ -221,35 +161,16 @@
   animation: cloudDriftSlow 22s ease-in-out infinite reverse;
 }
 
-.animate-lantern-sway {
-  transform-origin: top center;
-  animation: lanternSway 5.5s ease-in-out infinite;
-}
-
-.animate-lantern-sway-alt {
-  transform-origin: top center;
-  animation: lanternSway 6.2s ease-in-out infinite reverse;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .gold-shimmer,
-  .forest-shimmer-text {
+  .gold-shimmer-antique,
+  .gold-shimmer-ivory {
     animation: none;
-    background: none;
-    color: #113525;
-  }
-
-  .gold-shimmer-ivory,
-  .zari-shimmer-text {
-    animation: none;
-    background: none;
-    color: #faf6eb;
+    filter: none;
   }
 
   .animate-cloud-slow,
-  .animate-cloud-slower,
-  .animate-lantern-sway,
-  .animate-lantern-sway-alt {
+  .animate-cloud-slower {
     animation: none;
   }
 

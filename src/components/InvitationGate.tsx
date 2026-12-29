@@ -188,9 +188,9 @@ export const InvitationGate: React.FC<InvitationGateProps> = ({
                 <p dir="rtl" className="font-arabic text-2xl text-[#FAF6EB]">
                   {weddingConfig.verses.bismillahArabic}
                 </p>
-                <h1 className="font-script text-[48px] sm:text-[52px] leading-[1.24] px-2 text-[#FFFDF8] script-shadow-ivory">
+                <h1 className="font-script text-[48px] sm:text-[52px] leading-[1.24] px-2 text-[#FBF8F1] script-shadow-ivory">
                   {weddingConfig.couple.groomFirstName}{" "}
-                  <span className="text-[36px] text-[#D4B679]">&amp;</span>{" "}
+                  <span className="text-[36px] text-[#E6C682]">&amp;</span>{" "}
                   {weddingConfig.couple.brideFirstName}
                 </h1>
                 <p className="font-sans text-[11px] font-medium tracking-[0.2em] uppercase text-[#D8E5DD]">

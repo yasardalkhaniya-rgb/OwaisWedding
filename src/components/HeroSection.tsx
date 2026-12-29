@@ -62,10 +62,6 @@ function computeCountdown(): TimeRemaining {
   };
 }
 
-/**
- * Section 1: Sacred Opening Quranic Verse, Great Vibes Union Headline,
- * Live Page-1 Countdown (5:00 PM on 10 Jan 2027) & Anchored Ivory Mosque Skyline.
- */
 export const HeroSection: React.FC<HeroSectionProps> = ({ gateOpen, onScrollNext }) => {
   const [countdown, setCountdown] = useState<TimeRemaining>(computeCountdown);
   const shouldReduceMotion = useReducedMotion();
@@ -85,7 +81,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ gateOpen, onScrollNext
     >
       {/* Top Scalloped Arch & Flying Corner Botanical Sprays */}
       <div className="pointer-events-none absolute inset-x-6 top-3 opacity-75">
-        <MughalScallopedArch className="w-full h-11" strokeColor="#B8924A" />
+        <MughalScallopedArch className="w-full h-11" strokeColor="#9A7638" />
       </div>
       <div className="pointer-events-none absolute -top-2 -left-4 opacity-80">
         <FlyingElement from="top-left" immediate={gateOpen} delay={0.1}>
@@ -106,7 +102,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ gateOpen, onScrollNext
               <StaggerLineItem>
                 <p
                   dir="rtl"
-                  className="font-arabic text-2xl sm:text-[28px] text-[#113525] font-3d-forest leading-relaxed"
+                  className="font-arabic text-2xl sm:text-[28px] text-[#113D2E] font-3d-forest leading-relaxed"
                 >
                   {weddingConfig.verses.bismillahArabic}
                 </p>
@@ -122,7 +118,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ gateOpen, onScrollNext
               </StaggerLineItem>
 
               <StaggerLineItem className="space-y-0.5">
-                <p className="font-serif text-[20px] font-semibold text-[#113525]">
+                <p className="font-serif text-[20px] font-semibold text-[#113D2E]">
                   {weddingConfig.verses.openingAyah}
                 </p>
                 <p className="font-sans text-[11px] font-medium tracking-[0.2em] uppercase text-[#3D6350]">
@@ -137,14 +133,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ gateOpen, onScrollNext
 
             <ScriptInkReveal
               as="h1"
+              direction="up"
               delay={0.32}
               immediate
-              className="mx-auto max-w-[330px] px-2 py-1 font-script text-[36px] sm:text-[40px] leading-[1.32] gold-shimmer script-shadow-forest"
+              className="mx-auto max-w-[330px] px-2 py-1 font-script text-[36px] sm:text-[40px] leading-[1.32] gold-shimmer"
             >
               {weddingConfig.verses.unionHeadline}
             </ScriptInkReveal>
 
-            {/* Page-1 Live Countdown in Royal Forest Green & Ivory */}
+            {/* Page-1 Live Countdown */}
             <FadeBlurInOut direction="up" delay={0.42} immediate className="pt-1">
               <p className="font-sans text-[11px] font-semibold tracking-[0.2em] uppercase text-[#1A4A34]">
                 {countdown.phase === "mubarak"
@@ -164,12 +161,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ gateOpen, onScrollNext
                   ].map((unit) => (
                     <div
                       key={unit.label}
-                      className="rounded-xl border border-[#B8924A]/50 bg-[#113525] py-2 text-center shadow-[0_10px_22px_rgba(11,36,25,0.22)]"
+                      className="rounded-xl border border-[#9A7638]/60 bg-[#113D2E] py-2 text-center shadow-[0_10px_22px_rgba(11,36,25,0.22)]"
                     >
-                      <div className="font-serif text-[22px] font-semibold text-[#FAF6EB] tabular-nums leading-none">
+                      <div className="font-serif text-[22px] font-semibold text-[#FBF8F1] tabular-nums leading-none">
                         {String(unit.value).padStart(2, "0")}
                       </div>
-                      <div className="mt-1 font-sans text-[9px] font-medium tracking-[0.18em] uppercase text-[#D4B679]">
+                      <div className="mt-1 font-sans text-[9px] font-medium tracking-[0.18em] uppercase text-[#E6C682]">
                         {unit.label}
                       </div>
                     </div>
@@ -181,7 +178,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ gateOpen, onScrollNext
             <button
               type="button"
               onClick={onScrollNext}
-              className="pt-1 inline-flex flex-col items-center gap-0.5 text-[#1A4A34] hover:text-[#113525] transition-colors cursor-pointer"
+              className="pt-1 inline-flex flex-col items-center gap-0.5 text-[#1A4A34] hover:text-[#113D2E] transition-colors cursor-pointer"
             >
               <span className="font-sans text-[11px] font-medium tracking-[0.22em] uppercase">
                 Scroll

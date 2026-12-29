@@ -3,6 +3,17 @@ import { motion, useReducedMotion, type Variants } from "framer-motion";
 
 export const SILK_EASE = [0.22, 1, 0.36, 1] as const;
 
+/**
+ * Mobile-safe viewport configuration:
+ * - once: true guarantees elements never disappear or blink to blank during fast scrolling.
+ * - amount: "some" guarantees tall mobile cards always trigger immediately on entry.
+ */
+export const SAFE_VIEWPORT = {
+  once: true,
+  amount: "some" as const,
+  margin: "0px 0px -30px 0px",
+};
+
 interface SlideInFromSideProps {
   children: React.ReactNode;
   direction?: "left" | "right";
@@ -13,8 +24,7 @@ interface SlideInFromSideProps {
 }
 
 /**
- * Slides elements smoothly from off-side (x: ±70) using SILK_EASE.
- * Re-animates seamlessly as guests scroll into/out of view (once: false).
+ * Unmistakable side-gliding entrance (x: ±85 -> 0) using GPU transform + opacity only.
  */
 export const SlideInFromSide: React.FC<SlideInFromSideProps> = ({
   children,
@@ -25,7 +35,7 @@ export const SlideInFromSide: React.FC<SlideInFromSideProps> = ({
   immediate = false,
 }) => {
   const shouldReduceMotion = useReducedMotion();
-  const offsetX = direction === "left" ? -70 : 70;
+  const offsetX = direction === "left" ? -85 : 85;
 
   if (shouldReduceMotion) {
     return (
@@ -43,7 +53,7 @@ export const SlideInFromSide: React.FC<SlideInFromSideProps> = ({
         ? { animate: { x: 0, opacity: 1 } }
         : {
             whileInView: { x: 0, opacity: 1 },
-            viewport: { once: false, amount: 0.2 },
+            viewport: SAFE_VIEWPORT,
           })}
       transition={{ duration: 0.85, ease: SILK_EASE, delay }}
       style={{ willChange: "transform, opacity" }}
@@ -56,6 +66,7 @@ export const SlideInFromSide: React.FC<SlideInFromSideProps> = ({
 
 interface ScriptInkRevealProps {
   children: React.ReactNode;
+  direction?: "left" | "right" | "up";
   delay?: number;
   className?: string;
   as?: "h1" | "h2" | "h3" | "p" | "div" | "span";
@@ -63,12 +74,13 @@ interface ScriptInkRevealProps {
 }
 
 /**
- * Left-to-right calligraphy sweep reveal for Great Vibes headings.
- * Leaves subtle generous negative inset margins so tall ascenders, swashes,
- * and descenders of Great Vibes never clip cleanly.
+ * Smooth flying / gliding reveal for Great Vibes calligraphy headings.
+ * NEVER uses clipPath, filter: blur(), or transparent text fills so headings
+ * remain 100% solid and visible across mobile Chromium & Safari.
  */
 export const ScriptInkReveal: React.FC<ScriptInkRevealProps> = ({
   children,
+  direction = "up",
   delay = 0,
   className = "",
   as = "div",
@@ -82,31 +94,37 @@ export const ScriptInkReveal: React.FC<ScriptInkRevealProps> = ({
     return <PlainTag className={className}>{children}</PlainTag>;
   }
 
+  const startX = direction === "left" ? -85 : direction === "right" ? 85 : 0;
+  const startY = direction === "up" ? 32 : 0;
+
   return (
     <MotionTag
       initial={{
-        clipPath: "inset(-22% 105% -22% -10%)",
-        opacity: 0.2,
-        filter: "blur(4px)",
+        opacity: 0,
+        x: startX,
+        y: startY,
+        scale: 0.92,
       }}
       {...(immediate
         ? {
             animate: {
-              clipPath: "inset(-22% -10% -22% -10%)",
               opacity: 1,
-              filter: "blur(0px)",
+              x: 0,
+              y: 0,
+              scale: 1,
             },
           }
         : {
             whileInView: {
-              clipPath: "inset(-22% -10% -22% -10%)",
               opacity: 1,
-              filter: "blur(0px)",
+              x: 0,
+              y: 0,
+              scale: 1,
             },
-            viewport: { once: false, amount: 0.25 },
+            viewport: SAFE_VIEWPORT,
           })}
-      transition={{ duration: 1.15, ease: SILK_EASE, delay }}
-      style={{ willChange: "clip-path, opacity, filter" }}
+      transition={{ duration: 0.9, ease: SILK_EASE, delay }}
+      style={{ willChange: "transform, opacity" }}
       className={className}
     >
       {children}
@@ -116,14 +134,15 @@ export const ScriptInkReveal: React.FC<ScriptInkRevealProps> = ({
 
 interface FadeBlurInOutProps {
   children: React.ReactNode;
-  direction?: "up" | "down" | "none";
+  direction?: "up" | "down" | "left" | "right" | "none";
   delay?: number;
   className?: string;
   immediate?: boolean;
 }
 
 /**
- * Cinematic fade & blur resolve, with clean exit support for AnimatePresence transitions.
+ * GPU-accelerated fade + directional glide (with horizontal AnimatePresence crossfade support).
+ * Never uses filter: blur() so mobile compositing stays crisp and reliable.
  */
 export const FadeBlurInOut: React.FC<FadeBlurInOutProps> = ({
   children,
@@ -133,7 +152,10 @@ export const FadeBlurInOut: React.FC<FadeBlurInOutProps> = ({
   immediate = false,
 }) => {
   const shouldReduceMotion = useReducedMotion();
-  const yStart = direction === "up" ? 22 : direction === "down" ? -22 : 0;
+  const xStart = direction === "left" ? -30 : direction === "right" ? 30 : 0;
+  const yStart = direction === "up" ? 24 : direction === "down" ? -24 : 0;
+  const xExit = direction === "left" ? 30 : direction === "right" ? -30 : 0;
+  const yExit = direction === "left" || direction === "right" ? 0 : -14;
 
   if (shouldReduceMotion) {
     return <div className={className}>{children}</div>;
@@ -141,16 +163,16 @@ export const FadeBlurInOut: React.FC<FadeBlurInOutProps> = ({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: yStart, filter: "blur(6px)" }}
+      initial={{ opacity: 0, x: xStart, y: yStart }}
       {...(immediate
-        ? { animate: { opacity: 1, y: 0, filter: "blur(0px)" } }
+        ? { animate: { opacity: 1, x: 0, y: 0 } }
         : {
-            whileInView: { opacity: 1, y: 0, filter: "blur(0px)" },
-            viewport: { once: false, amount: 0.25 },
+            whileInView: { opacity: 1, x: 0, y: 0 },
+            viewport: SAFE_VIEWPORT,
           })}
-      exit={{ opacity: 0, y: -14, filter: "blur(4px)" }}
-      transition={{ duration: 0.65, ease: SILK_EASE, delay }}
-      style={{ willChange: "transform, opacity, filter" }}
+      exit={{ opacity: 0, x: xExit, y: yExit }}
+      transition={{ duration: 0.55, ease: SILK_EASE, delay }}
+      style={{ willChange: "transform, opacity" }}
       className={className}
     >
       {children}
@@ -162,30 +184,36 @@ interface StaggerTextLinesProps {
   children: React.ReactNode;
   className?: string;
   immediate?: boolean;
+  fromSide?: "left" | "right" | "bottom";
 }
 
-const staggerParentVariants: Variants = {
+const makeStaggerParentVariants = (): Variants => ({
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.14,
-      delayChildren: 0.1,
+      staggerChildren: 0.12,
+      delayChildren: 0.08,
     },
   },
-};
+});
 
-const staggerChildVariants: Variants = {
-  hidden: { opacity: 0, y: 16, filter: "blur(3px)" },
+const makeStaggerChildVariants = (fromSide: "left" | "right" | "bottom"): Variants => ({
+  hidden: {
+    opacity: 0,
+    x: fromSide === "left" ? -28 : fromSide === "right" ? 28 : 0,
+    y: fromSide === "bottom" ? 18 : 10,
+  },
   visible: {
     opacity: 1,
+    x: 0,
     y: 0,
-    filter: "blur(0px)",
     transition: { duration: 0.65, ease: SILK_EASE },
   },
-};
+});
 
 /**
- * Orchestrates cascading text blocks cleanly (0.14s stagger per line).
+ * Orchestrates cascading text blocks cleanly (0.12s stagger per line).
+ * Uses SAFE_VIEWPORT so tall cards never stall invisible.
  */
 export const StaggerTextLines: React.FC<StaggerTextLinesProps> = ({
   children,
@@ -200,13 +228,13 @@ export const StaggerTextLines: React.FC<StaggerTextLinesProps> = ({
 
   return (
     <motion.div
-      variants={staggerParentVariants}
+      variants={makeStaggerParentVariants()}
       initial="hidden"
       {...(immediate
         ? { animate: "visible" }
         : {
             whileInView: "visible",
-            viewport: { once: false, amount: 0.22 },
+            viewport: SAFE_VIEWPORT,
           })}
       className={className}
     >
@@ -215,16 +243,17 @@ export const StaggerTextLines: React.FC<StaggerTextLinesProps> = ({
   );
 };
 
-export const StaggerLineItem: React.FC<{ children: React.ReactNode; className?: string }> = ({
-  children,
-  className = "",
-}) => {
+export const StaggerLineItem: React.FC<{
+  children: React.ReactNode;
+  className?: string;
+  fromSide?: "left" | "right" | "bottom";
+}> = ({ children, className = "", fromSide = "bottom" }) => {
   const shouldReduceMotion = useReducedMotion();
   if (shouldReduceMotion) {
     return <div className={className}>{children}</div>;
   }
   return (
-    <motion.div variants={staggerChildVariants} className={className}>
+    <motion.div variants={makeStaggerChildVariants(fromSide)} className={className}>
       {children}
     </motion.div>
   );
@@ -240,14 +269,14 @@ interface FlyingElementProps {
 }
 
 const FLY_OFFSETS = {
-  "top-left": { x: -42, y: -34, rotate: -8 },
-  "top-right": { x: 42, y: -34, rotate: 8 },
-  "bottom-left": { x: -42, y: 34, rotate: 8 },
-  "bottom-right": { x: 42, y: 34, rotate: -8 },
+  "top-left": { x: -45, y: -45, rotate: -10 },
+  "top-right": { x: 45, y: -45, rotate: 10 },
+  "bottom-left": { x: -45, y: 45, rotate: 10 },
+  "bottom-right": { x: 45, y: 45, rotate: -10 },
 } as const;
 
 /**
- * Curved diagonal flying entrance resting into a gentle infinite float or pendulum sway.
+ * Diagonal flying entrance resting into a smooth infinite float or pendulum lantern sway.
  */
 export const FlyingElement: React.FC<FlyingElementProps> = ({
   children,
@@ -271,18 +300,18 @@ export const FlyingElement: React.FC<FlyingElementProps> = ({
         ? { animate: { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1 } }
         : {
             whileInView: { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1 },
-            viewport: { once: false, amount: 0.15 },
+            viewport: SAFE_VIEWPORT,
           })}
-      transition={{ duration: 0.9, ease: SILK_EASE, delay }}
+      transition={{ duration: 0.85, ease: SILK_EASE, delay }}
       className={className}
     >
       <motion.div
         animate={
           pendulum
-            ? { rotate: [-2.5, 2.5, -2.5] }
+            ? { rotate: [-3, 3, -3] }
             : { y: [0, -6, 0], rotate: [-1.5, 1.5, -1.5] }
         }
-        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+        transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
         style={{ transformOrigin: pendulum ? "top center" : "center center" }}
       >
         {children}
@@ -320,8 +349,7 @@ const DRIFT_PARTICLES: DriftingParticle[] = [
 ];
 
 /**
- * 14 GPU-friendly floating petals, sage micro-leaves & gold shimmer flakes drifting
- * diagonally downward with soft top/bottom opacity fades.
+ * 14 lightweight drifting gold flakes, ivory petals, and sage leaves.
  */
 export const AmbientFloatingPetals: React.FC = () => {
   const shouldReduceMotion = useReducedMotion();
