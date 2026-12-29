@@ -16,8 +16,8 @@ interface CalendarGallerySectionProps {
 
 /**
  * Save the Date — Spacious January 2027 Calendar arranged above Owais's Nikah.
- * Clicking date 10, date 11, or either medallion below selects the ceremony and
- * scrolls directly to Owais's Nikah or Dawat-e-Walima (without any 3D Flip Card).
+ * Clicking date 10 or 11 previews the ceremony summary in place without scrolling;
+ * clicking the medallions below selects and scrolls directly to Owais's Nikah or Dawat-e-Walima.
  */
 export const CalendarGallerySection: React.FC<CalendarGallerySectionProps> = ({
   onJumpToCeremony,
@@ -97,7 +97,7 @@ export const CalendarGallerySection: React.FC<CalendarGallerySectionProps> = ({
           </p>
         </div>
 
-        {/* Clean Airy Calendar Grid — Clicking 10 or 11 scrolls to Owais's Nikah / Dawat-e-Walima */}
+        {/* Clean Airy Calendar Grid — Clicking 10 or 11 previews the ceremony summary in place */}
         <div className="relative z-20 mx-auto mt-4 max-w-[300px] border-b border-[#B8924A]/35 pb-4">
           <div className="grid grid-cols-7 gap-1.5 text-center">
             {leadingBlanks.map((_, idx) => (
@@ -117,12 +117,12 @@ export const CalendarGallerySection: React.FC<CalendarGallerySectionProps> = ({
                     key={day}
                     type="button"
                     whileTap={{ scale: 0.9 }}
-                    onClick={() => handleSelectAndScroll(isNikah ? "nikah" : "walima")}
+                    onClick={() => setSelectedEventId(isNikah ? "nikah" : "walima")}
                     aria-pressed={isSelected}
                     aria-label={
                       isNikah
-                        ? "January 10, 2027 — Scroll to Owais's Nikah"
-                        : "January 11, 2027 — Scroll to Dawat-e-Walima"
+                        ? "January 10, 2027 — Owais's Nikah"
+                        : "January 11, 2027 — Dawat-e-Walima"
                     }
                     className={`relative flex h-9 flex-col items-center justify-center rounded-full text-sm font-semibold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#113525] ${
                       isSelected
@@ -218,7 +218,7 @@ export const CalendarGallerySection: React.FC<CalendarGallerySectionProps> = ({
           </div>
 
           <p className="mt-2.5 font-display italic text-xs text-[#3D6350]">
-            Tap date 10, 11, or an emblem to view ceremony details
+            Tap a date to preview · Tap an emblem to jump to details
           </p>
         </div>
       </motion.div>
