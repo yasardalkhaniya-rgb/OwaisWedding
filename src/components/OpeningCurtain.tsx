@@ -253,6 +253,8 @@ export const OpeningCurtain: React.FC<OpeningCurtainProps> = ({
       setRenderMode("webgl");
 
       if (videoRef.current) {
+        videoRef.current.muted = true;
+        videoRef.current.defaultMuted = true;
         videoRef.current.pause();
         videoRef.current.currentTime = 0;
       }
@@ -357,9 +359,9 @@ export const OpeningCurtain: React.FC<OpeningCurtainProps> = ({
           onCardArrive();
         }
 
-        // Start smooth final 0.8s canvas opacity fade-out (1 -> 0) before video.ended
-        if (!handoffStartedRef.current && duration - curVideo.currentTime <= 0.85) {
-          triggerGracefulHandoff(800);
+        // Start smooth 0.9s canvas fade-out once curtains finish parting (~4.0s) instead of holding to 10s
+        if (!handoffStartedRef.current && (curVideo.currentTime >= 4.0 || duration - curVideo.currentTime <= 0.9)) {
+          triggerGracefulHandoff(900);
         }
 
         const { gl } = curRes;
@@ -399,12 +401,12 @@ export const OpeningCurtain: React.FC<OpeningCurtainProps> = ({
 
   const handleTriggerOpen = () => {
     if (isOpeningRef.current) return;
+    // 1. Start persistent root <audio> SYNCHRONOUSLY on the very first line of tap handler
+    onStartAudio();
+
     isOpeningRef.current = true;
     tapStartMsRef.current = performance.now();
     setIsOpening(true);
-
-    // 1. Start Wedding Nasheed synchronously inside tap handler with smooth 1.8s ramp
-    onStartAudio();
 
     if (shouldReduceMotion) {
       triggerPosterFallbackOut();
@@ -423,6 +425,10 @@ export const OpeningCurtain: React.FC<OpeningCurtainProps> = ({
       triggerPosterFallbackOut();
       return;
     }
+
+    // Enforce muted & defaultMuted DOM properties before play() so mobile browsers never delay <audio>
+    video.muted = true;
+    video.defaultMuted = true;
 
     // 2. Call video.play() synchronously inside tap handler (muted + playsInline)
     try {
@@ -452,11 +458,11 @@ export const OpeningCurtain: React.FC<OpeningCurtainProps> = ({
       }, 3200),
     );
 
-    // Final safety unmount matching video duration + 0.3s
+    // Final safety unmount after trimmed 4.0s hold + 0.9s fade
     const safetyMs =
       Number.isFinite(video.duration) && video.duration > 0
-        ? Math.ceil(video.duration * 1000) + 300
-        : 10800;
+        ? Math.min(Math.ceil(video.duration * 1000) + 300, 5600)
+        : 5600;
     timersRef.current.push(
       window.setTimeout(() => {
         if (!finishedRef.current) {
@@ -524,7 +530,7 @@ export const OpeningCurtain: React.FC<OpeningCurtainProps> = ({
                 renderMode === "video-fallback" && hasFirstVideoFrame && !isCanvasFading ? 1 : 0,
             }}
             transition={{
-              duration: isCanvasFading ? 0.8 : 0.25,
+              duration: isCanvasFading ? 0.9 : 0.25,
               ease: EASE_CALM,
             }}
             onError={() => {
@@ -547,8 +553,8 @@ export const OpeningCurtain: React.FC<OpeningCurtainProps> = ({
                   onCurtainsPart?.();
                   onCardArrive();
                 }
-                if (!handoffStartedRef.current && vid.duration - vid.currentTime <= 0.85) {
-                  triggerGracefulHandoff(800);
+                if (!handoffStartedRef.current && (vid.currentTime >= 4.0 || vid.duration - vid.currentTime <= 0.9)) {
+                  triggerGracefulHandoff(900);
                 }
               }
             }}
@@ -568,7 +574,7 @@ export const OpeningCurtain: React.FC<OpeningCurtainProps> = ({
                 opacity: !hasFirstVideoFrame ? 0 : isCanvasFading ? 0 : 1,
               }}
               transition={{
-                duration: isCanvasFading ? 0.8 : 0.22,
+                duration: isCanvasFading ? 0.9 : 0.22,
                 ease: EASE_CALM,
               }}
               className="pointer-events-none absolute inset-0 z-20 h-full w-full"
