@@ -23,10 +23,10 @@ export const weddingConfig = {
   couple: {
     groomFirstName: "Owais",
     groomFullName: "Petiwala",
-    groomParents: "S/o Mushtaq Petiwala & Nazma Petiwala",
+    groomParents: "S/o Mushtaq & Nazma Petiwala",
     brideFirstName: "Fatima",
     brideFullName: "Ghadai",
-    brideParents: "D/o Mohd Imran Ghadai & Firdous Ghadai",
+    brideParents: "D/o Mohd Imran & Firdous Ghadai",
     monogram: "O & F",
   },
   tribute: {
@@ -44,7 +44,7 @@ export const weddingConfig = {
     openingBlessing:
       "May Allah guide this marriage and shower His endless blessings upon the couple with happiness, love, long life, prosperity & barakah. Ameen.",
     hostSalutation:
-      "Mushtaq Petiwala & Nazma Petiwala request the honour of your gracious presence & duas at the Nikah & Dawat-e-Walima of their beloved son",
+      "Mushtaq & Nazma Petiwala request the honour of your gracious presence & duas at the Nikah & Dawat-e-Walima of their beloved son",
     sunnahDuaArabic: "بَارَكَ اللَّهُ لَكَ، وَبَارَكَ عَلَيْكَ، وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ",
     sunnahDuaTranslation:
       "May Allah bless you, shower His blessings upon you, and unite you both in goodness.",

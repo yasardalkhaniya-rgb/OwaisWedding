@@ -3,10 +3,9 @@ import { Volume2, VolumeX } from "lucide-react";
 import { InvitationGate } from "./components/InvitationGate";
 import { HeroSection } from "./components/HeroSection";
 import { CoupleRevealSection } from "./components/CoupleRevealSection";
+import { CalendarGallerySection } from "./components/CalendarGallerySection";
 import { CeremoniesShowcaseSection } from "./components/CeremoniesShowcaseSection";
 import { ClosingSection } from "./components/ClosingSection";
-import { CalendarGallerySection } from "./components/CalendarGallerySection";
-import { CeremonyFlipModal } from "./components/CeremonyFlipModal";
 import { VenueSection } from "./components/VenueSection";
 import { Atmospheric3DBackdrop } from "./components/ornaments/Atmospheric3DBackdrop";
 import { WavyScrollDivider } from "./components/ornaments/Typography3D";
@@ -17,19 +16,14 @@ export const App: React.FC = () => {
   const [gateOpen, setGateOpen] = useState(false);
   const [audioEnabled, setAudioEnabled] = useState(false);
   const [venueEventId, setVenueEventId] = useState<"nikah" | "walima">("nikah");
-  const [ceremonyModal, setCeremonyModal] = useState<{
-    isOpen: boolean;
-    eventId: "nikah" | "walima";
-  }>({ isOpen: false, eventId: "nikah" });
 
-  // Lock page scrolling while entry gate or ceremony modal is open
+  // Lock page scrolling while entry gate is closed
   useEffect(() => {
-    const shouldLock = !gateOpen || ceremonyModal.isOpen;
-    document.body.style.overflow = shouldLock ? "hidden" : "";
+    document.body.style.overflow = !gateOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [gateOpen, ceremonyModal.isOpen]);
+  }, [gateOpen]);
 
   // Pause wedding nasheed when browser tab goes hidden, resume only if active
   useEffect(() => {
@@ -82,6 +76,11 @@ export const App: React.FC = () => {
 
   const handleScrollToCouple = () => {
     document.getElementById("couple-section")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleJumpToCeremony = (eventId: "nikah" | "walima") => {
+    const targetId = eventId === "nikah" ? "nikah-card" : "walima-card";
+    document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleJumpToVenue = (eventId: "nikah" | "walima") => {
@@ -140,37 +139,28 @@ export const App: React.FC = () => {
         {/* Continuous Double Hairline Royal Forest Frame inside scroll canvas */}
         <div className="pointer-events-none absolute inset-3 rounded-[26px] border border-[#1A4A34]/30 z-10" />
 
-        {/* Section 1 (00:00–00:05): Bismillah, Surah 78:8, Union of Two Souls, Countdown & Mosque Skyline */}
+        {/* Section 1: Bismillah, Surah 78:8, Union of Two Souls, Countdown & Mosque Skyline */}
         <HeroSection gateOpen={gateOpen} onScrollNext={handleScrollToCouple} />
 
         <WavyScrollDivider />
 
-        {/* Sections 2 & 3 (00:06–00:25): In This World & Hereafter + Formal Family Invite */}
+        {/* Sections 2 & 3: In This World & Hereafter + Formal Family Invite */}
         <CoupleRevealSection />
 
         <WavyScrollDivider />
 
-        {/* Sections 4 & 5 (00:42–00:53): Owais's Nikah & Dawat-e-Walima with Personal Artwork */}
-        <CeremoniesShowcaseSection
-          onOpenCeremonyPopup={(eventId) =>
-            setCeremonyModal({ isOpen: true, eventId })
-          }
-          onJumpToVenue={handleJumpToVenue}
-        />
+        {/* Save the Date January 2027 Calendar above Owais's Nikah (date clicks scroll to Nikah / Walima) */}
+        <CalendarGallerySection onJumpToCeremony={handleJumpToCeremony} />
 
         <WavyScrollDivider />
 
-        {/* Section 6 (00:54–00:59): Best Compliments, Islamic Duas & Ivory Mosque Skyline */}
+        {/* Owais's Nikah & Dawat-e-Walima with Personal Artwork (no 3D Flip Card) */}
+        <CeremoniesShowcaseSection onJumpToVenue={handleJumpToVenue} />
+
+        <WavyScrollDivider />
+
+        {/* Best Compliments, Islamic Duas & Ivory Mosque Skyline */}
         <ClosingSection />
-
-        <WavyScrollDivider />
-
-        {/* Section 7 Finale (01:00–01:04): Save the Date January 2027 Calendar + 3D Flip Medallions */}
-        <CalendarGallerySection
-          onOpenCeremonyPopup={(eventId) =>
-            setCeremonyModal({ isOpen: true, eventId })
-          }
-        />
 
         <WavyScrollDivider />
 
@@ -181,14 +171,6 @@ export const App: React.FC = () => {
           onReplayGate={handleReplayGate}
         />
       </main>
-
-      {/* 3D Flip-Card PopUp Modal triggered from Calendar & Ceremony Cards */}
-      <CeremonyFlipModal
-        isOpen={ceremonyModal.isOpen}
-        initialEventId={ceremonyModal.eventId}
-        onClose={() => setCeremonyModal((prev) => ({ ...prev, isOpen: false }))}
-        onOpenLocation={handleJumpToVenue}
-      />
 
       <span className="sr-only">
         {weddingConfig.couple.groomFirstName} and {weddingConfig.couple.brideFirstName} — Nikah and
