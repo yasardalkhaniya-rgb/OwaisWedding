@@ -2,10 +2,12 @@ import React, { useEffect, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { InvitationGate } from "./components/InvitationGate";
 import { HeroSection } from "./components/HeroSection";
+import { CoupleRevealSection } from "./components/CoupleRevealSection";
+import { CeremoniesShowcaseSection } from "./components/CeremoniesShowcaseSection";
+import { ClosingSection } from "./components/ClosingSection";
 import { CalendarGallerySection } from "./components/CalendarGallerySection";
 import { CeremonyFlipModal } from "./components/CeremonyFlipModal";
 import { VenueSection } from "./components/VenueSection";
-import { ClosingSection } from "./components/ClosingSection";
 import { Atmospheric3DBackdrop } from "./components/ornaments/Atmospheric3DBackdrop";
 import { WavyScrollDivider } from "./components/ornaments/Typography3D";
 import { ambientAudio } from "./utils/ambientAudio";
@@ -78,11 +80,11 @@ export const App: React.FC = () => {
     window.scrollTo({ top: 0, behavior: "auto" });
   };
 
-  const handleScrollToDates = () => {
-    document.getElementById("dates-section")?.scrollIntoView({ behavior: "smooth" });
+  const handleScrollToCouple = () => {
+    document.getElementById("couple-section")?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleOpenVenueFromCard = (eventId: "nikah" | "walima") => {
+  const handleJumpToVenue = (eventId: "nikah" | "walima") => {
     setVenueEventId(eventId);
     window.setTimeout(() => {
       document.getElementById("venue-section")?.scrollIntoView({ behavior: "smooth" });
@@ -90,17 +92,17 @@ export const App: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-dvh w-full bg-[#08120D] sm:py-5 sm:px-4">
-      {/* Desktop atmospheric dark pista & warm ivory surround */}
+    <div className="relative min-h-dvh w-full bg-[#0B2419] sm:py-5 sm:px-4">
+      {/* Desktop atmospheric Royal Forest Green & Ivory glow surround */}
       <div
         className="pointer-events-none fixed inset-0 hidden sm:block"
         style={{
           background:
-            "radial-gradient(circle at 20% 25%, rgba(45, 84, 64, 0.34) 0%, transparent 45%), radial-gradient(circle at 80% 75%, rgba(234, 224, 200, 0.14) 0%, transparent 48%)",
+            "radial-gradient(circle at 20% 25%, rgba(34, 92, 66, 0.42) 0%, transparent 45%), radial-gradient(circle at 80% 75%, rgba(250, 246, 235, 0.16) 0%, transparent 48%)",
         }}
       />
 
-      {/* Cinematic Ribbon & Moon Seal Entry Cover */}
+      {/* Cinematic Forest Green Velvet & Ivory Ribbon Entry Cover */}
       <InvitationGate
         isOpen={gateOpen}
         audioEnabled={audioEnabled}
@@ -116,32 +118,54 @@ export const App: React.FC = () => {
             type="button"
             onClick={handleToggleAudio}
             aria-label={audioEnabled ? "Mute Wedding Nasheed" : "Play Wedding Nasheed"}
-            className="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-lg border border-[#EAE0C8]/50 bg-[#183526]/88 backdrop-blur-md text-[#FAF6EB] shadow-[0_6px_20px_rgba(0,0,0,0.45)] hover:bg-[#234B36] transition-colors cursor-pointer"
+            className="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-lg border border-[#FAF6EB]/65 bg-[#113525]/92 backdrop-blur-md text-[#FAF6EB] shadow-[0_6px_20px_rgba(11,36,25,0.35)] hover:bg-[#1B4D38] transition-colors cursor-pointer"
           >
             {audioEnabled ? (
               <Volume2 className="w-4 h-4 animate-pulse" />
             ) : (
-              <VolumeX className="w-4 h-4 text-[#C4D2C7]" />
+              <VolumeX className="w-4 h-4 text-[#D4B679]" />
             )}
           </button>
         </div>
       )}
 
-      {/* Single Continuous Scroll Luxury Invitation Column in Dark Pista Green & Ivory */}
-      <main className="relative mx-auto w-full max-w-[460px] min-h-dvh overflow-x-clip bg-[#0E1F16] bg-gradient-to-b from-[#0E1F16] via-[#152D21] to-[#0B1912] sm:rounded-[34px] sm:border sm:border-[#EAE0C8]/40 sm:shadow-[0_32px_90px_rgba(0,0,0,0.75)]">
-        {/* Silk grain overlay separated from gradient */}
-        <div className="pointer-events-none absolute inset-0 silk-grain z-0" />
+      {/* Single Continuous Scroll Invitation Column in Luminous Ivory framed by Royal Forest Green */}
+      <main className="relative mx-auto w-full max-w-[460px] min-h-dvh overflow-x-clip bg-[#FAF6EB] bg-gradient-to-b from-[#FFFDF8] via-[#FAF6EB] to-[#F1E8D4] sm:rounded-[34px] sm:border-2 sm:border-[#D4B679]/55 sm:shadow-[0_32px_90px_rgba(0,0,0,0.68)]">
+        {/* Ivory organza texture overlay separated from background gradient */}
+        <div className="pointer-events-none absolute inset-0 organza-grain z-0" />
 
-        {/* Multi-depth 3D Background Parallax Layer (Clouds, Moon, Astrolabe Rings, Pearls) */}
+        {/* Multi-depth 3D Background Parallax Layer */}
         {gateOpen && <Atmospheric3DBackdrop />}
 
-        {/* Continuous Hairline Mughal Frame inside the scroll card */}
-        <div className="pointer-events-none absolute inset-3 rounded-[26px] border border-[#EAE0C8]/25 z-10" />
+        {/* Continuous Double Hairline Royal Forest Frame inside scroll canvas */}
+        <div className="pointer-events-none absolute inset-3 rounded-[26px] border border-[#1A4A34]/30 z-10" />
 
-        <HeroSection gateOpen={gateOpen} onScrollNext={handleScrollToDates} />
+        {/* Section 1 (00:00–00:05): Bismillah, Surah 78:8, Union of Two Souls, Countdown & Mosque Skyline */}
+        <HeroSection gateOpen={gateOpen} onScrollNext={handleScrollToCouple} />
 
         <WavyScrollDivider />
 
+        {/* Sections 2 & 3 (00:06–00:25): In This World & Hereafter + Formal Family Invite */}
+        <CoupleRevealSection />
+
+        <WavyScrollDivider />
+
+        {/* Sections 4 & 5 (00:42–00:53): Owais's Nikah & Dawat-e-Walima with Personal Artwork */}
+        <CeremoniesShowcaseSection
+          onOpenCeremonyPopup={(eventId) =>
+            setCeremonyModal({ isOpen: true, eventId })
+          }
+          onJumpToVenue={handleJumpToVenue}
+        />
+
+        <WavyScrollDivider />
+
+        {/* Section 6 (00:54–00:59): Best Compliments, Islamic Duas & Ivory Mosque Skyline */}
+        <ClosingSection />
+
+        <WavyScrollDivider />
+
+        {/* Section 7 Finale (01:00–01:04): Save the Date January 2027 Calendar + 3D Flip Medallions */}
         <CalendarGallerySection
           onOpenCeremonyPopup={(eventId) =>
             setCeremonyModal({ isOpen: true, eventId })
@@ -150,19 +174,20 @@ export const App: React.FC = () => {
 
         <WavyScrollDivider />
 
-        <VenueSection activeId={venueEventId} onSelectId={setVenueEventId} />
-
-        <WavyScrollDivider />
-
-        <ClosingSection onReplayGate={handleReplayGate} />
+        {/* Interactive Ceremony Venue Route Map + Closing Signoff & Replay Cover */}
+        <VenueSection
+          activeId={venueEventId}
+          onSelectId={setVenueEventId}
+          onReplayGate={handleReplayGate}
+        />
       </main>
 
-      {/* 3D Flip-Card PopUp Modal triggered from The Nikah & Dawat-e-Walima tabs below Calendar */}
+      {/* 3D Flip-Card PopUp Modal triggered from Calendar & Ceremony Cards */}
       <CeremonyFlipModal
         isOpen={ceremonyModal.isOpen}
         initialEventId={ceremonyModal.eventId}
         onClose={() => setCeremonyModal((prev) => ({ ...prev, isOpen: false }))}
-        onOpenLocation={handleOpenVenueFromCard}
+        onOpenLocation={handleJumpToVenue}
       />
 
       <span className="sr-only">

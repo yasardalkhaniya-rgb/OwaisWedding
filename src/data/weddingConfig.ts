@@ -36,6 +36,9 @@ export const weddingConfig = {
   verses: {
     bismillahArabic: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
     bismillahTranslation: "In the Name of Allah, the Most Compassionate, the Most Merciful",
+    unionHeadline: "Join us for the union of two souls",
+    hereafterArabic: "فِي الدُّنْيَا وَالْآخِرَةِ",
+    hereafterTranslation: "In this world and the hereafter",
     graceSalutation:
       "By the grace of Allah (SWT) and the blessings of His Beloved Rasool ﷺ",
     openingBlessing:

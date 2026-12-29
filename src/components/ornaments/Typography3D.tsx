@@ -43,7 +43,7 @@ export const Animated3DText: React.FC<Animated3DTextProps> = ({
           ? { animate: { opacity: 1, y: 0, rotateX: 0, scale: 1 } }
           : {
               whileInView: { opacity: 1, y: 0, rotateX: 0, scale: 1 },
-              viewport: { once: true, amount: 0.15 },
+              viewport: { once: true, amount: 0.14 },
             })}
         transition={{ duration: 0.72, delay, ease: [0.22, 1, 0.36, 1] }}
         style={{ transformStyle: "preserve-3d" }}
@@ -56,35 +56,35 @@ export const Animated3DText: React.FC<Animated3DTextProps> = ({
 };
 
 /**
- * Wavy Dotted & Heart-Diamond Filigree Divider inspired by luxury Islamic invites.
+ * Wavy Dotted & Forest Diamond Filigree Divider inspired by luxury Islamic invites.
  */
 export const WavyScrollDivider: React.FC = () => (
   <div className="relative z-20 mx-auto my-2 flex w-full max-w-[310px] items-center justify-center py-4">
     <svg viewBox="0 0 320 26" className="w-full h-6" fill="none" aria-hidden="true">
       <path
         d="M8 13 Q 40 3, 72 13 T 136 13"
-        stroke="#EAE0C8"
-        strokeOpacity="0.48"
+        stroke="#B8924A"
+        strokeOpacity="0.6"
         strokeWidth="1.2"
         strokeDasharray="3 5"
         strokeLinecap="round"
       />
       <path
         d="M184 13 Q 216 23, 248 13 T 312 13"
-        stroke="#EAE0C8"
-        strokeOpacity="0.48"
+        stroke="#B8924A"
+        strokeOpacity="0.6"
         strokeWidth="1.2"
         strokeDasharray="3 5"
         strokeLinecap="round"
       />
       <path
         d="M160 6 L167 13 L160 20 L153 13 Z"
-        fill="#2D5440"
-        stroke="#EAE0C8"
-        strokeWidth="1.1"
+        fill="#1A4A34"
+        stroke="#B8924A"
+        strokeWidth="1.15"
       />
-      <circle cx="144" cy="13" r="1.5" fill="#EAE0C8" opacity="0.8" />
-      <circle cx="176" cy="13" r="1.5" fill="#EAE0C8" opacity="0.8" />
+      <circle cx="144" cy="13" r="1.5" fill="#1A4A34" opacity="0.7" />
+      <circle cx="176" cy="13" r="1.5" fill="#1A4A34" opacity="0.7" />
     </svg>
   </div>
 );

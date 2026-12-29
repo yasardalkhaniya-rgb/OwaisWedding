@@ -49,15 +49,16 @@ export const InvitationGate: React.FC<InvitationGateProps> = ({
           key="invitation-gate"
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } }}
-          className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#08120D]"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#081C13]"
           role="dialog"
           aria-modal="true"
           aria-label="Wedding Invitation Cover"
         >
-          <FloatingPearlOrbs />
+          {/* Centered Royal Forest Green Velvet & Luminous Ivory Ribbon Cover */}
+          <div className="relative z-10 h-full w-full max-w-[460px] sm:h-[min(860px,calc(100dvh-32px))] rounded-none sm:rounded-[34px] overflow-hidden border-0 sm:border sm:border-[#D4B679]/45 bg-[#113525] bg-gradient-to-b from-[#174631] via-[#113525] to-[#081C13] shadow-[0_32px_90px_rgba(0,0,0,0.82)]">
+            <FloatingPearlOrbs tone="gate" />
+            <div className="pointer-events-none absolute inset-0 silk-grain z-0" />
 
-          {/* Centered Dark Pista Green & Ivory Ribbon Cover */}
-          <div className="relative h-full w-full max-w-[460px] sm:h-[min(860px,calc(100dvh-32px))] sm:rounded-[34px] overflow-hidden border border-[#EAE0C8]/38 bg-[#0E1F16] bg-gradient-to-b from-[#13291E] via-[#0E1F16] to-[#08120D] shadow-[0_32px_90px_rgba(0,0,0,0.8)]">
             {/* Top-Right Floating Audio Toggle */}
             <button
               type="button"
@@ -66,16 +67,16 @@ export const InvitationGate: React.FC<InvitationGateProps> = ({
                 onToggleAudio();
               }}
               aria-label={audioEnabled ? "Mute Wedding Nasheed" : "Play Wedding Nasheed"}
-              className="absolute top-4 right-4 z-40 flex h-10 w-10 items-center justify-center rounded-lg border border-[#EAE0C8]/50 bg-[#183526]/88 backdrop-blur-md text-[#FAF6EB] shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:bg-[#234B36] transition-colors cursor-pointer"
+              className="absolute top-4 right-4 z-40 flex h-10 w-10 items-center justify-center rounded-lg border border-[#FAF6EB]/55 bg-[#0E2B1E]/90 backdrop-blur-md text-[#FAF6EB] shadow-[0_4px_16px_rgba(0,0,0,0.45)] hover:bg-[#1B4D38] transition-colors cursor-pointer"
             >
               {audioEnabled ? (
                 <Volume2 className="w-4 h-4 animate-pulse" />
               ) : (
-                <VolumeX className="w-4 h-4 text-[#C4D2C7]" />
+                <VolumeX className="w-4 h-4 text-[#D4B679]" />
               )}
             </button>
 
-            {/* Top V-Flap Dark Pista Silk Lapel with Warm Ivory Edge */}
+            {/* Top V-Flap Forest Velvet Silk Lapel with Warm Ivory Edge */}
             <motion.div
               animate={
                 isOpening
@@ -87,44 +88,44 @@ export const InvitationGate: React.FC<InvitationGateProps> = ({
             >
               <svg viewBox="0 0 460 360" className="h-full w-full drop-shadow-[0_14px_30px_rgba(0,0,0,0.55)]" preserveAspectRatio="none">
                 <defs>
-                  <linearGradient id="vFlapPistaGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#1B3929" />
-                    <stop offset="100%" stopColor="#10241A" />
+                  <linearGradient id="vFlapForestGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#1E553D" />
+                    <stop offset="100%" stopColor="#113525" />
                   </linearGradient>
                 </defs>
                 <path
                   d="M0 0 H460 V135 L230 330 L0 135 Z"
-                  fill="url(#vFlapPistaGrad)"
-                  stroke="#EAE0C8"
+                  fill="url(#vFlapForestGrad)"
+                  stroke="#FAF6EB"
                   strokeWidth="2.5"
                 />
                 <path
                   d="M14 0 V130 L230 315 L446 130 V0"
                   fill="none"
-                  stroke="#FAF6EB"
-                  strokeWidth="1"
-                  strokeOpacity="0.4"
+                  stroke="#D4B679"
+                  strokeWidth="1.2"
+                  strokeOpacity="0.65"
                 />
               </svg>
 
-              <div className="absolute -left-5 top-8 opacity-75">
+              <div className="absolute -left-5 top-8 opacity-80">
                 <BotanicalZariSprig className="w-44 h-44" variant="groom" />
               </div>
-              <div className="absolute -right-5 top-8 opacity-75">
+              <div className="absolute -right-5 top-8 opacity-80">
                 <BotanicalZariSprig className="w-44 h-44" variant="bride" flip />
               </div>
             </motion.div>
 
-            {/* Bottom Corner Ivory-Pista Sprays */}
+            {/* Bottom Corner Ivory & Forest Rose Sprays */}
             <motion.div
-              animate={isOpening ? { y: "60%", opacity: 0 } : { y: "0%", opacity: 0.72 }}
+              animate={isOpening ? { y: "60%", opacity: 0 } : { y: "0%", opacity: 0.78 }}
               transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
               className="pointer-events-none absolute -left-8 -bottom-6 z-10 rotate-12"
             >
               <BotanicalZariSprig className="w-44 h-44" variant="groom" />
             </motion.div>
             <motion.div
-              animate={isOpening ? { y: "60%", opacity: 0 } : { y: "0%", opacity: 0.72 }}
+              animate={isOpening ? { y: "60%", opacity: 0 } : { y: "0%", opacity: 0.78 }}
               transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
               className="pointer-events-none absolute -right-8 -bottom-6 z-10 -rotate-12"
             >
@@ -135,12 +136,12 @@ export const InvitationGate: React.FC<InvitationGateProps> = ({
             <motion.div
               animate={shouldReduceMotion ? undefined : { rotate: 360 }}
               transition={{ duration: 100, repeat: Infinity, ease: "linear" }}
-              className="pointer-events-none absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 opacity-20"
+              className="pointer-events-none absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 opacity-22"
             >
               <MughalKhatamRosette className="w-80 h-80" tone="silver" />
             </motion.div>
 
-            {/* Center Dark Pista Ribbon & Luminous Ivory Moon Brooch */}
+            {/* Center Forest Velvet Ribbon & Luminous Ivory Pearl Seal Brooch */}
             <motion.div
               animate={
                 isOpening
@@ -152,46 +153,46 @@ export const InvitationGate: React.FC<InvitationGateProps> = ({
             >
               <div className="relative flex flex-col items-center">
                 <svg viewBox="0 0 260 110" className="w-60 h-26 drop-shadow-[0_12px_24px_rgba(0,0,0,0.6)]" aria-hidden="true">
-                  <path d="M128 52 L56 105 L78 96 L88 106 L128 60 Z" fill="#183526" stroke="#EAE0C8" strokeWidth="1" />
-                  <path d="M132 52 L204 105 L182 96 L172 106 L132 60 Z" fill="#183526" stroke="#EAE0C8" strokeWidth="1" />
+                  <path d="M128 52 L56 105 L78 96 L88 106 L128 60 Z" fill="#174531" stroke="#FAF6EB" strokeWidth="1" />
+                  <path d="M132 52 L204 105 L182 96 L172 106 L132 60 Z" fill="#174531" stroke="#FAF6EB" strokeWidth="1" />
                   <path
                     d="M125 48 C90 12, 22 18, 22 48 C22 76, 86 72, 125 52 Z"
-                    fill="#224936"
-                    stroke="#FAF6EB"
+                    fill="#225C42"
+                    stroke="#FFFDF8"
                     strokeWidth="1.2"
                   />
                   <path
                     d="M135 48 C170 12, 238 18, 238 48 C238 76, 174 72, 135 52 Z"
-                    fill="#224936"
-                    stroke="#FAF6EB"
+                    fill="#225C42"
+                    stroke="#FFFDF8"
                     strokeWidth="1.2"
                   />
                 </svg>
 
-                {/* Luminous Ivory Moon Pearl Brooch */}
+                {/* Luminous Ivory Moon Seal Brooch */}
                 <motion.button
                   type="button"
                   onClick={handleOpen}
                   whileHover={shouldReduceMotion ? undefined : { scale: 1.06 }}
                   whileTap={{ scale: 0.94 }}
                   aria-label="Tap to Open Owais and Fatima Wedding Invitation"
-                  className="-mt-[82px] relative flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#EAE0C8] bg-gradient-to-br from-[#FFFDF8] via-[#F4EEDB] to-[#D6C59E] shadow-[0_0_34px_rgba(244,238,219,0.55)] cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-[#EAE0C8]/60"
+                  className="-mt-[82px] relative flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#FAF6EB] bg-gradient-to-br from-[#FFFDF8] via-[#FAF2DF] to-[#DFC896] shadow-[0_0_36px_rgba(250,246,235,0.58)] cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-[#FAF6EB]/65"
                 >
-                  <BandhgalaClaspSeal className="w-10 h-10 opacity-90" />
-                  <span className="pointer-events-none absolute -bottom-3 h-4 w-4 rotate-45 rounded-[3px] border border-[#EAE0C8] bg-[#173224]" />
+                  <BandhgalaClaspSeal className="w-10 h-10 opacity-95" />
+                  <span className="pointer-events-none absolute -bottom-3 h-4 w-4 rotate-45 rounded-[3px] border border-[#FAF6EB] bg-[#174531]" />
                 </motion.button>
               </div>
 
               <div className="mt-10 space-y-2">
-                <p dir="rtl" className="font-arabic text-2xl text-[#EAE0C8]">
+                <p dir="rtl" className="font-arabic text-2xl text-[#FAF6EB]">
                   {weddingConfig.verses.bismillahArabic}
                 </p>
-                <h1 className="font-display text-4xl font-semibold tracking-wide text-[#FAF6EB]">
+                <h1 className="font-display text-4xl font-semibold tracking-wide text-[#FFFDF8]">
                   {weddingConfig.couple.groomFirstName}{" "}
-                  <span className="italic text-[#D6C59E]">&amp;</span>{" "}
+                  <span className="italic text-[#D4B679]">&amp;</span>{" "}
                   {weddingConfig.couple.brideFirstName}
                 </h1>
-                <p className="font-engraved text-[10px] tracking-[0.26em] uppercase text-[#C4D2C7]">
+                <p className="font-engraved text-[10px] tracking-[0.26em] uppercase text-[#D8E5DD]">
                   Nikah &amp; Dawat-e-Walima · 10 &amp; 11 Jan 2027
                 </p>
               </div>
@@ -201,12 +202,12 @@ export const InvitationGate: React.FC<InvitationGateProps> = ({
                 onClick={handleOpen}
                 whileHover={shouldReduceMotion ? undefined : { scale: 1.03 }}
                 whileTap={{ scale: 0.96 }}
-                className="mt-7 inline-flex flex-col items-center gap-1.5 rounded-full border border-[#EAE0C8]/60 bg-[#173324]/88 px-8 py-3 text-center shadow-[0_10px_28px_rgba(0,0,0,0.45)] hover:bg-[#234A36] transition-colors cursor-pointer"
+                className="mt-7 inline-flex flex-col items-center gap-1 rounded-full border border-[#FAF6EB]/75 bg-[#FFFDF8] px-8 py-3 text-center shadow-[0_12px_30px_rgba(0,0,0,0.45)] hover:bg-[#FAF2DF] transition-colors cursor-pointer"
               >
-                <span className="font-display italic text-xl text-[#FAF6EB]">
+                <span className="font-display italic text-xl font-semibold text-[#113525]">
                   Tap to Open
                 </span>
-                <span className="font-engraved text-[9px] tracking-[0.22em] uppercase text-[#C4D2C7]">
+                <span className="font-engraved text-[8.5px] tracking-[0.22em] uppercase text-[#2D5D46]">
                   With Wedding Nasheed
                 </span>
               </motion.button>

@@ -2,14 +2,23 @@ import React, { useMemo, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Heart, Sparkles } from "lucide-react";
 import { weddingConfig, type WeddingEvent } from "../data/weddingConfig";
+import {
+  BotanicalZariSprig,
+  ForestDraperyCorner,
+  HangingFanusLantern,
+  MughalScallopedArch,
+} from "./ornaments/IslamicOrnaments";
 import { Animated3DText } from "./ornaments/Typography3D";
-
-const WEEKDAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 
 interface CalendarGallerySectionProps {
   onOpenCeremonyPopup: (eventId: "nikah" | "walima") => void;
 }
 
+/**
+ * Section 7 Finale (Reference 01:00–01:04):
+ * "Save the Date" · "A celebration of love awaits" · Spacious January 2027 Calendar
+ * + The Nikah & Dawat-e-Walima Circular Medallions Below opening the 3D Flip-Card Modal.
+ */
 export const CalendarGallerySection: React.FC<CalendarGallerySectionProps> = ({
   onOpenCeremonyPopup,
 }) => {
@@ -31,181 +40,187 @@ export const CalendarGallerySection: React.FC<CalendarGallerySectionProps> = ({
   return (
     <section
       id="dates-section"
-      aria-label="Save the Date January 2027 Calendar and Ceremony Tabs"
-      className="scroll-mt-8 relative px-5 sm:px-7 py-6 text-center text-[#FAF6EB]"
+      aria-label="Save the Date January 2027 Calendar and 3D Ceremony Cards"
+      className="scroll-mt-8 relative px-5 sm:px-7 py-2 text-center text-[#102F21]"
     >
-      {/* 3D Typographic Header */}
-      <div className="relative z-20 mb-4">
-        <Animated3DText
-          as="p"
-          className="font-engraved text-[10px] tracking-[0.28em] uppercase text-[#D6C59E]"
-        >
-          Inshallah · Save The Dates
-        </Animated3DText>
-        <Animated3DText
-          as="h2"
-          delay={0.08}
-          className="mt-1 font-display text-4xl font-semibold text-[#FAF6EB] font-3d-ivory leading-none"
-        >
-          January <span className="italic zari-shimmer-text">2027</span>
-        </Animated3DText>
-      </div>
-
-      {/* Spacious January 2027 Calendar Card in Dark Pista & Warm Ivory */}
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, y: 24, rotateX: 12 }}
         whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-        className="perspective-900 relative z-20 mx-auto w-full max-w-[356px] rounded-[22px] border border-[#EAE0C8]/38 bg-[#112219]/92 p-4 shadow-[0_20px_50px_rgba(0,0,0,0.48)] backdrop-blur-md"
+        viewport={{ once: true, amount: 0.14 }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        className="perspective-900 relative overflow-hidden rounded-[28px] border border-[#1A4A34]/40 bg-[#FFFDF8]/96 px-4 sm:px-5 pt-10 pb-10 shadow-[0_22px_52px_rgba(17,53,37,0.14)]"
       >
-        <div className="grid grid-cols-7 gap-1 pb-2 border-b border-[#EAE0C8]/18 text-center">
-          {WEEKDAYS.map((day) => (
-            <span
-              key={day}
-              className="font-engraved text-[9px] tracking-[0.12em] text-[#9EB3A5]"
-            >
-              {day}
-            </span>
-          ))}
+        <div className="pointer-events-none absolute inset-0 organza-grain" />
+
+        {/* Draped Forest Silk Curtains & Swaying Lanterns (matching reference 01:02) */}
+        <div className="pointer-events-none absolute -top-1 -left-1 z-10">
+          <ForestDraperyCorner className="w-28 h-32" />
+        </div>
+        <div className="pointer-events-none absolute -top-1 -right-1 z-10">
+          <ForestDraperyCorner className="w-28 h-32" flip />
+        </div>
+        <div className="pointer-events-none absolute left-4 top-2 z-10">
+          <HangingFanusLantern className="w-9 h-24" />
+        </div>
+        <div className="pointer-events-none absolute right-4 top-2 z-10">
+          <HangingFanusLantern className="w-9 h-24" reverse />
+        </div>
+        <div className="pointer-events-none absolute -bottom-7 -left-8 opacity-45">
+          <BotanicalZariSprig className="w-24 h-24" variant="groom" />
+        </div>
+        <div className="pointer-events-none absolute -bottom-7 -right-8 opacity-45">
+          <BotanicalZariSprig className="w-24 h-24" variant="bride" flip />
         </div>
 
-        <div className="mt-2.5 grid grid-cols-7 gap-1.5 text-center">
-          {leadingBlanks.map((_, idx) => (
-            <div key={`blank-${idx}`} className="h-8 sm:h-9" aria-hidden="true" />
-          ))}
+        <div className="pointer-events-none mx-auto w-56 opacity-75">
+          <MughalScallopedArch className="w-full h-8" strokeColor="#B8924A" />
+        </div>
 
-          {daysInMonth.map((day) => {
-            const isNikah = day === weddingConfig.events.nikah.calendarDay;
-            const isWalima = day === weddingConfig.events.walima.calendarDay;
-            const isSelected =
-              (isNikah && selectedEventId === "nikah") ||
-              (isWalima && selectedEventId === "walima");
+        {/* Save the Date Typographic Header */}
+        <div className="relative z-20 pt-2">
+          <Animated3DText
+            as="h2"
+            className="font-display text-[42px] font-semibold leading-none forest-shimmer-text"
+          >
+            Save <span className="italic font-normal text-3xl text-[#B8924A]">the</span> Date
+          </Animated3DText>
+          <p className="mt-1.5 font-display text-[15px] tracking-wide text-[#225C42]">
+            A celebration of love awaits
+          </p>
+          <p className="mt-3 font-engraved text-xl tracking-[0.2em] uppercase text-[#113525]">
+            January 2027
+          </p>
+        </div>
 
-            if (isNikah || isWalima) {
-              return (
-                <motion.button
-                  key={day}
-                  type="button"
-                  whileTap={{ scale: 0.92 }}
-                  onClick={() => setSelectedEventId(isNikah ? "nikah" : "walima")}
-                  aria-pressed={isSelected}
-                  aria-label={
-                    isNikah
-                      ? "January 10, 2027 — The Nikah"
-                      : "January 11, 2027 — Dawat-e-Walima"
-                  }
-                  className={`relative flex h-8 sm:h-9 flex-col items-center justify-center rounded-lg text-xs font-semibold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EAE0C8] ${
-                    isNikah
-                      ? isSelected
-                        ? "bg-gradient-to-br from-[#FFFDF8] via-[#EAE0C8] to-[#D6C59E] text-[#0E1F16] shadow-[0_0_18px_rgba(234,224,200,0.55)] scale-105"
-                        : "border border-[#EAE0C8]/75 bg-[#EAE0C8]/18 text-[#FAF6EB] hover:bg-[#EAE0C8]/30"
-                      : isSelected
-                        ? "bg-gradient-to-br from-[#46785E] via-[#2D5440] to-[#1D3B2B] text-[#FAF6EB] ring-1 ring-[#EAE0C8]/85 shadow-[0_0_18px_rgba(70,120,94,0.65)] scale-105"
-                        : "border border-[#46785E]/80 bg-[#2D5440]/30 text-[#C4D2C7] hover:bg-[#2D5440]/45"
-                  }`}
-                >
-                  <span className="leading-none">{day}</span>
-                  <span
-                    className={`text-[6px] uppercase tracking-wider leading-none mt-0.5 ${
-                      isNikah && isSelected ? "text-[#0E1F16]/85" : "text-[#EAE0C8]"
+        {/* Clean Airy Calendar Grid matching reference slide 01:02 (No .ics / Cal Export Buttons) */}
+        <div className="relative z-20 mx-auto mt-4 max-w-[300px] border-b border-[#B8924A]/35 pb-4">
+          <div className="grid grid-cols-7 gap-1.5 text-center">
+            {leadingBlanks.map((_, idx) => (
+              <div key={`blank-${idx}`} className="h-9" aria-hidden="true" />
+            ))}
+
+            {daysInMonth.map((day) => {
+              const isNikah = day === weddingConfig.events.nikah.calendarDay;
+              const isWalima = day === weddingConfig.events.walima.calendarDay;
+              const isSelected =
+                (isNikah && selectedEventId === "nikah") ||
+                (isWalima && selectedEventId === "walima");
+
+              if (isNikah || isWalima) {
+                return (
+                  <motion.button
+                    key={day}
+                    type="button"
+                    whileTap={{ scale: 0.9 }}
+                    onClick={() => setSelectedEventId(isNikah ? "nikah" : "walima")}
+                    aria-pressed={isSelected}
+                    aria-label={
+                      isNikah
+                        ? "January 10, 2027 — Owais's Nikah"
+                        : "January 11, 2027 — Dawat-e-Walima"
+                    }
+                    className={`relative flex h-9 flex-col items-center justify-center rounded-full text-sm font-semibold transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#113525] ${
+                      isSelected
+                        ? "bg-[#113525] text-[#FAF6EB] shadow-[0_6px_16px_rgba(17,53,37,0.35)] scale-105"
+                        : "border-2 border-[#1A4A34]/65 bg-[#FAF6EB] text-[#113525] hover:bg-[#EFE6D1]"
                     }`}
                   >
-                    {isNikah ? "Nikah" : "Walima"}
-                  </span>
-                </motion.button>
-              );
-            }
+                    <Heart
+                      className={`pointer-events-none absolute -top-1.5 -right-1 w-3.5 h-3.5 ${
+                        isSelected ? "text-[#D4B679] fill-[#D4B679]" : "text-[#1A4A34] fill-[#FAF6EB]"
+                      }`}
+                    />
+                    <span className="leading-none">{day}</span>
+                  </motion.button>
+                );
+              }
 
-            return (
-              <div
-                key={day}
-                className="flex h-8 sm:h-9 items-center justify-center rounded-lg text-xs text-[#C4D2C7]/80"
-              >
-                {day}
-              </div>
-            );
-          })}
+              return (
+                <div
+                  key={day}
+                  className="flex h-9 items-center justify-center text-[13.5px] font-medium text-[#1A4A34]/90"
+                >
+                  {day}
+                </div>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Selected Day Details Summary Box (Zero Calendar Export Buttons) */}
-        <div className="mt-3.5 rounded-xl border border-[#EAE0C8]/18 bg-[#0A1710]/90 px-3.5 py-2.5 text-center">
-          <p className="text-[10px] font-engraved tracking-[0.18em] uppercase text-[#EAE0C8]">
-            {activeEvent.label} · {activeEvent.calendarDay} Jan 2027
+        {/* Selected Date Summary + Closing Invite Line */}
+        <div className="relative z-20 pt-3.5 space-y-2">
+          <div className="mx-auto max-w-[290px] rounded-2xl border border-[#1A4A34]/25 bg-[#FAF6EB] px-4 py-2.5">
+            <p className="font-engraved text-[9.5px] tracking-[0.2em] uppercase text-[#9C7B3E]">
+              {activeEvent.label} · {activeEvent.calendarDay}th January 2027
+            </p>
+            <p className="mt-0.5 font-display text-base font-semibold text-[#113525]">
+              {activeEvent.timeDisplay}
+            </p>
+            <p className="text-[11px] font-medium text-[#3D6350] truncate">
+              {activeEvent.venueName}
+            </p>
+          </div>
+
+          <p className="pt-1 font-display italic text-[17px] text-[#1A4A34]">
+            We look forward to celebrating with you
           </p>
-          <p className="mt-0.5 text-xs sm:text-[13px] font-semibold text-[#FAF6EB]">
-            {activeEvent.timeDisplay}
-          </p>
-          <p className="mt-0.5 text-[11px] text-[#9EB3A5] truncate">
-            {activeEvent.venueName}
+        </div>
+
+        {/* The Nikah & Dawat-e-Walima Tabs Below Calendar -> Opens 3D Flip-Card PopUp Modal */}
+        <div className="relative z-20 pt-4">
+          <div className="grid grid-cols-2 gap-6 max-w-[250px] mx-auto">
+            <motion.button
+              type="button"
+              whileHover={shouldReduceMotion ? undefined : { y: -3, scale: 1.05 }}
+              whileTap={{ scale: 0.94 }}
+              onClick={() => {
+                setSelectedEventId("nikah");
+                onOpenCeremonyPopup("nikah");
+              }}
+              className="group flex flex-col items-center cursor-pointer focus:outline-none"
+            >
+              <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#B8924A] p-1 bg-[#FAF6EB] shadow-[0_8px_20px_rgba(17,53,37,0.18)] group-hover:scale-105 transition-transform">
+                <div className="flex h-full w-full items-center justify-center rounded-full bg-[#FAF6EB] text-[#113525] border border-[#1A4A34]/25">
+                  <Sparkles className="w-5 h-5" />
+                </div>
+              </div>
+              <span className="mt-1.5 font-display text-base font-semibold text-[#113525]">
+                {weddingConfig.events.nikah.label}
+              </span>
+              <span className="text-[9.5px] font-engraved tracking-[0.16em] uppercase text-[#3D6350]">
+                Sun · 10 Jan
+              </span>
+            </motion.button>
+
+            <motion.button
+              type="button"
+              whileHover={shouldReduceMotion ? undefined : { y: -3, scale: 1.05 }}
+              whileTap={{ scale: 0.94 }}
+              onClick={() => {
+                setSelectedEventId("walima");
+                onOpenCeremonyPopup("walima");
+              }}
+              className="group flex flex-col items-center cursor-pointer focus:outline-none"
+            >
+              <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#B8924A] p-1 bg-[#113525] shadow-[0_8px_20px_rgba(17,53,37,0.28)] group-hover:scale-105 transition-transform">
+                <div className="flex h-full w-full items-center justify-center rounded-full bg-[#1A4A34] text-[#FAF6EB]">
+                  <Heart className="w-5 h-5" />
+                </div>
+              </div>
+              <span className="mt-1.5 font-display text-base font-semibold text-[#113525]">
+                {weddingConfig.events.walima.label}
+              </span>
+              <span className="text-[9.5px] font-engraved tracking-[0.16em] uppercase text-[#3D6350]">
+                Mon · 11 Jan
+              </span>
+            </motion.button>
+          </div>
+
+          <p className="mt-2.5 font-display italic text-xs text-[#3D6350]">
+            Tap a ceremony emblem to flip its 3D card
           </p>
         </div>
       </motion.div>
-
-      {/* Sunnah Nikah Dua */}
-      <Animated3DText delay={0.1} className="relative z-20 my-5">
-        <p dir="rtl" className="font-arabic text-lg sm:text-xl text-[#EAE0C8] font-3d-ivory">
-          {weddingConfig.verses.sunnahDuaArabic}
-        </p>
-        <p className="mt-1 mx-auto max-w-[310px] font-display italic text-[13.5px] text-[#C4D2C7] leading-snug">
-          &ldquo;{weddingConfig.verses.sunnahDuaTranslation}&rdquo;
-        </p>
-      </Animated3DText>
-
-      {/* The Nikah & Dawat-e-Walima Circular Medallion Tabs Below Calendar -> Opens 3D Card PopUp */}
-      <div className="relative z-20">
-        <div className="grid grid-cols-2 gap-6 max-w-[260px] mx-auto">
-          <motion.button
-            type="button"
-            whileHover={shouldReduceMotion ? undefined : { y: -3, scale: 1.05 }}
-            whileTap={{ scale: 0.94 }}
-            onClick={() => {
-              setSelectedEventId("nikah");
-              onOpenCeremonyPopup("nikah");
-            }}
-            className="group flex flex-col items-center cursor-pointer focus:outline-none"
-          >
-            <div className="relative flex h-14 w-14 items-center justify-center rounded-full border border-[#EAE0C8]/75 p-1 shadow-[0_10px_24px_rgba(0,0,0,0.45)] group-hover:border-[#FFFDF8] transition-colors">
-              <div className="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br from-[#FFFDF8] via-[#EAE0C8] to-[#D6C59E] text-[#0E1F16]">
-                <Sparkles className="w-5 h-5" />
-              </div>
-            </div>
-            <span className="mt-1.5 font-display text-base font-semibold text-[#FAF6EB] group-hover:text-[#EAE0C8] transition-colors">
-              {weddingConfig.events.nikah.label}
-            </span>
-            <span className="text-[9.5px] font-engraved tracking-[0.16em] uppercase text-[#9EB3A5]">
-              Sun · 10 Jan
-            </span>
-          </motion.button>
-
-          <motion.button
-            type="button"
-            whileHover={shouldReduceMotion ? undefined : { y: -3, scale: 1.05 }}
-            whileTap={{ scale: 0.94 }}
-            onClick={() => {
-              setSelectedEventId("walima");
-              onOpenCeremonyPopup("walima");
-            }}
-            className="group flex flex-col items-center cursor-pointer focus:outline-none"
-          >
-            <div className="relative flex h-14 w-14 items-center justify-center rounded-full border border-[#EAE0C8]/75 p-1 shadow-[0_10px_24px_rgba(0,0,0,0.45)] group-hover:border-[#FFFDF8] transition-colors">
-              <div className="flex h-full w-full items-center justify-center rounded-full bg-gradient-to-br from-[#46785E] via-[#2D5440] to-[#1D3B2B] text-[#FAF6EB]">
-                <Heart className="w-5 h-5" />
-              </div>
-            </div>
-            <span className="mt-1.5 font-display text-base font-semibold text-[#FAF6EB] group-hover:text-[#EAE0C8] transition-colors">
-              {weddingConfig.events.walima.label}
-            </span>
-            <span className="text-[9.5px] font-engraved tracking-[0.16em] uppercase text-[#9EB3A5]">
-              Mon · 11 Jan
-            </span>
-          </motion.button>
-        </div>
-
-        <p className="mt-2.5 font-display italic text-xs text-[#9EB3A5]">
-          Tap a ceremony emblem to open its 3D card
-        </p>
-      </div>
     </section>
   );
 };

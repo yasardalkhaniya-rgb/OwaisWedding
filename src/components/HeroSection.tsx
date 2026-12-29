@@ -2,7 +2,12 @@ import React, { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { weddingConfig } from "../data/weddingConfig";
-import { BotanicalZariSprig, JaaliDivider } from "./ornaments/IslamicOrnaments";
+import {
+  BotanicalZariSprig,
+  IvoryMosqueSkyline,
+  JaaliDivider,
+  MughalScallopedArch,
+} from "./ornaments/IslamicOrnaments";
 import { Animated3DText } from "./ornaments/Typography3D";
 
 interface HeroSectionProps {
@@ -51,10 +56,13 @@ function computeCountdown(): TimeRemaining {
   };
 }
 
+/**
+ * Section 1 (Reference 00:00–00:05): Sacred Opening Quranic Verse, Union of Two Souls,
+ * Live Page-1 Countdown & Anchored Ivory Mosque Skyline.
+ */
 export const HeroSection: React.FC<HeroSectionProps> = ({ gateOpen, onScrollNext }) => {
   const [countdown, setCountdown] = useState<TimeRemaining>(computeCountdown);
   const shouldReduceMotion = useReducedMotion();
-  const tributeText = weddingConfig.tribute.inLovingMemoryOf.trim();
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -66,19 +74,22 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ gateOpen, onScrollNext
   return (
     <section
       id="hero-section"
-      aria-label="Sacred Opening, Couple Introduction, and Countdown"
-      className="relative min-h-[96svh] flex flex-col justify-between px-6 sm:px-8 pt-14 pb-8 text-center text-[#FAF6EB]"
+      aria-label="Sacred Opening Verse, Union Invitation, and Live Countdown"
+      className="relative min-h-[96svh] flex flex-col justify-between px-6 sm:px-8 pt-14 pb-0 text-center text-[#102F21]"
     >
-      {/* Subtle Corner Botanical Pista-Ivory Sprays */}
-      <div className="pointer-events-none absolute -top-2 -left-4 opacity-50">
-        <BotanicalZariSprig className="w-28 h-28" variant="groom" />
+      {/* Top Scalloped Arch & Botanical White-Rose Corner Sprays */}
+      <div className="pointer-events-none absolute inset-x-6 top-3 opacity-75">
+        <MughalScallopedArch className="w-full h-11" strokeColor="#B8924A" />
       </div>
-      <div className="pointer-events-none absolute bottom-4 -right-4 opacity-45">
-        <BotanicalZariSprig className="w-28 h-28" variant="bride" flip />
+      <div className="pointer-events-none absolute -top-2 -left-4 opacity-80">
+        <BotanicalZariSprig className="w-32 h-32" variant="groom" />
+      </div>
+      <div className="pointer-events-none absolute -top-2 -right-4 opacity-80">
+        <BotanicalZariSprig className="w-32 h-32" variant="bride" flip />
       </div>
 
-      {/* Top Sacred Salutation */}
-      <div className="relative z-20 pt-2">
+      {/* Main Opening Quran & Invitation Typography */}
+      <div className="relative z-20 my-auto pt-4 space-y-4">
         {gateOpen && (
           <>
             <Animated3DText
@@ -86,112 +97,46 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ gateOpen, onScrollNext
               dir="rtl"
               delay={0.05}
               immediate
-              className="font-arabic text-2xl sm:text-[28px] text-[#EAE0C8] font-3d-ivory leading-relaxed"
+              className="font-arabic text-2xl sm:text-[28px] text-[#113525] font-3d-forest leading-relaxed"
             >
               {weddingConfig.verses.bismillahArabic}
             </Animated3DText>
 
             <Animated3DText
               as="p"
+              dir="rtl"
               delay={0.14}
               immediate
-              className="mt-1.5 mx-auto max-w-[248px] font-display italic text-[14.5px] leading-snug text-[#FAF6EB]/95"
+              className="pt-1 font-arabic text-[34px] sm:text-[38px] font-bold text-[#0D291C] font-3d-forest leading-snug"
             >
-              {weddingConfig.verses.graceSalutation}
+              {weddingConfig.verses.openingAyahArabic}
             </Animated3DText>
 
-            <Animated3DText as="div" delay={0.22} immediate className="mt-2.5">
-              <p className="font-engraved text-[9.5px] tracking-[0.24em] uppercase text-[#EAE0C8]">
-                ~ Nikah &amp; Dawat-e-Walima ~
+            <Animated3DText delay={0.22} immediate className="space-y-0.5">
+              <p className="font-display text-[19px] font-semibold text-[#113525]">
+                {weddingConfig.verses.openingAyah}
               </p>
-              <p className="mt-1 mx-auto max-w-[295px] text-[11px] leading-relaxed text-[#C4D2C7]">
-                {weddingConfig.verses.hostSalutation}
+              <p className="font-engraved text-[10px] tracking-[0.22em] uppercase text-[#3D6350]">
+                {weddingConfig.verses.openingAyahRef}
               </p>
             </Animated3DText>
 
-            {tributeText.length > 0 && (
-              <Animated3DText
-                delay={0.26}
-                immediate
-                className="mt-2 mx-auto max-w-xs rounded-xl border border-[#EAE0C8]/30 bg-[#142A1F]/75 px-3 py-1"
-              >
-                <p className="font-engraved text-[8.5px] tracking-[0.2em] uppercase text-[#C4D2C7]">
-                  In Loving Memory Of
-                </p>
-                <p className="font-display text-xs font-medium text-[#FAF6EB]">{tributeText}</p>
-              </Animated3DText>
-            )}
-          </>
-        )}
-      </div>
-
-      {/* Center Grand 3D Couple Reveal */}
-      <div className="relative z-20 my-auto py-4">
-        <div className="my-2">
-          <JaaliDivider dark />
-        </div>
-
-        {gateOpen && (
-          <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, rotateX: 18, y: 20 }}
-            animate={{ opacity: 1, rotateX: 0, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="perspective-900 mx-auto max-w-[330px] rounded-[26px] border border-[#EAE0C8]/38 bg-[#102218]/80 backdrop-blur-md px-5 py-5 shadow-[0_22px_55px_rgba(0,0,0,0.5)]"
-          >
-            {/* Groom */}
-            <div>
-              <Animated3DText
-                as="h1"
-                delay={0.3}
-                immediate
-                className="font-display text-[44px] sm:text-[50px] font-semibold tracking-tight zari-shimmer-text leading-none"
-              >
-                {weddingConfig.couple.groomFirstName}
-              </Animated3DText>
-              <p className="mt-1 font-display text-base font-medium text-[#EAE0C8]">
-                {weddingConfig.couple.groomFullName}
-              </p>
-              <p className="text-[10.5px] italic text-[#9EB3A5]">
-                ({weddingConfig.couple.groomParents})
-              </p>
+            <div className="py-1">
+              <JaaliDivider />
             </div>
 
-            {/* Weds Crest */}
-            <div className="my-3 flex items-center justify-center gap-2.5">
-              <span className="h-px w-10 bg-gradient-to-r from-transparent to-[#EAE0C8]" />
-              <span className="rounded-full border border-[#EAE0C8]/60 bg-[#1B3A2A] px-3 py-0.5 font-display text-xs italic text-[#FAF6EB] shadow-sm">
-                Weds
-              </span>
-              <span className="h-px w-10 bg-gradient-to-l from-transparent to-[#EAE0C8]" />
-            </div>
+            <Animated3DText
+              as="h1"
+              delay={0.3}
+              immediate
+              className="mx-auto max-w-[280px] font-display italic text-[30px] sm:text-[34px] font-semibold leading-[1.15] forest-shimmer-text"
+            >
+              {weddingConfig.verses.unionHeadline}
+            </Animated3DText>
 
-            {/* Bride */}
-            <div>
-              <Animated3DText
-                as="h2"
-                delay={0.38}
-                immediate
-                className="font-display text-[44px] sm:text-[50px] font-semibold tracking-tight text-[#FAF6EB] font-3d-ivory leading-none"
-              >
-                {weddingConfig.couple.brideFirstName}
-              </Animated3DText>
-              <p className="mt-1 font-display text-base font-medium text-[#D6C59E]">
-                {weddingConfig.couple.brideFullName}
-              </p>
-              <p className="text-[10.5px] italic text-[#9EB3A5]">
-                ({weddingConfig.couple.brideParents})
-              </p>
-            </div>
-          </motion.div>
-        )}
-      </div>
-
-      {/* Counting Down to Forever + Scroll Cue */}
-      <div className="relative z-20 space-y-3">
-        {gateOpen && (
-          <>
-            <Animated3DText delay={0.44} immediate>
-              <p className="font-display italic text-xl text-[#EAE0C8] font-3d-ivory leading-none">
+            {/* Page-1 Live Countdown Pill Cards in Royal Forest Green & Ivory */}
+            <Animated3DText delay={0.38} immediate className="pt-2">
+              <p className="font-engraved text-[9.5px] tracking-[0.24em] uppercase text-[#1A4A34]">
                 {countdown.phase === "mubarak"
                   ? "BarakAllahu Lakuma"
                   : countdown.phase === "walima-day"
@@ -200,7 +145,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ gateOpen, onScrollNext
               </p>
 
               {(countdown.phase === "upcoming" || countdown.phase === "nikah-day") && (
-                <div className="mt-2.5 mx-auto grid max-w-[296px] grid-cols-4 gap-2">
+                <div className="mt-2 mx-auto grid max-w-[296px] grid-cols-4 gap-2">
                   {[
                     { label: "Days", value: countdown.days },
                     { label: "Hours", value: countdown.hours },
@@ -209,12 +154,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ gateOpen, onScrollNext
                   ].map((unit) => (
                     <div
                       key={unit.label}
-                      className="rounded-xl border border-[#EAE0C8]/28 bg-[#12261C]/88 backdrop-blur-sm py-1.5 text-center shadow-[0_10px_24px_rgba(0,0,0,0.35)]"
+                      className="rounded-xl border border-[#B8924A]/50 bg-[#113525] py-2 text-center shadow-[0_10px_22px_rgba(11,36,25,0.22)]"
                     >
                       <div className="font-display text-xl font-semibold text-[#FAF6EB] tabular-nums leading-none">
                         {String(unit.value).padStart(2, "0")}
                       </div>
-                      <div className="mt-0.5 font-engraved text-[7.5px] tracking-[0.14em] uppercase text-[#9EB3A5]">
+                      <div className="mt-0.5 font-engraved text-[7.5px] tracking-[0.14em] uppercase text-[#D4B679]">
                         {unit.label}
                       </div>
                     </div>
@@ -226,7 +171,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ gateOpen, onScrollNext
             <button
               type="button"
               onClick={onScrollNext}
-              className="mt-1 inline-flex flex-col items-center gap-0.5 text-[#EAE0C8] hover:text-[#FAF6EB] transition-colors cursor-pointer"
+              className="pt-1 inline-flex flex-col items-center gap-0.5 text-[#1A4A34] hover:text-[#113525] transition-colors cursor-pointer"
             >
               <span className="font-engraved text-[9.5px] tracking-[0.3em] uppercase">
                 Scroll
@@ -240,6 +185,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ gateOpen, onScrollNext
             </button>
           </>
         )}
+      </div>
+
+      {/* Anchored Ivory & Forest Gold Mosque Skyline (matching reference 00:04) */}
+      <div className="relative z-10 -mx-6 sm:-mx-8 mt-2 pointer-events-none">
+        <div className="pointer-events-none absolute bottom-0 -left-4 opacity-70">
+          <BotanicalZariSprig className="w-28 h-28" variant="groom" />
+        </div>
+        <div className="pointer-events-none absolute bottom-0 -right-4 opacity-70">
+          <BotanicalZariSprig className="w-28 h-28" variant="bride" flip />
+        </div>
+        <IvoryMosqueSkyline className="w-full h-32 sm:h-36 opacity-95" />
       </div>
     </section>
   );
