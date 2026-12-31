@@ -12,7 +12,7 @@ import { Atmospheric3DBackdrop } from "./components/ornaments/Atmospheric3DBackd
 import { WavyScrollDivider } from "./components/ornaments/Typography3D";
 import { ambientAudio } from "./utils/ambientAudio";
 import { weddingConfig } from "./data/weddingConfig";
-import weddingNasheedUrl from "./assets/wedding-nasheed.mp3";
+import soundUrl from "./assets/sound.mp3";
 
 export const App: React.FC = () => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -44,7 +44,7 @@ export const App: React.FC = () => {
     };
   }, [scrollLocked]);
 
-  // Pause wedding nasheed when browser tab goes hidden; resume on return only if audio is enabled.
+  // Pause wedding sound when browser tab goes hidden; resume on return only if audio is enabled.
   // Mounted once ([]) with a ref so changing audioEnabled or scrollLocked NEVER triggers cleanup stop().
   useEffect(() => {
     const handleVisibility = () => {
@@ -118,10 +118,10 @@ export const App: React.FC = () => {
 
   return (
     <div className="relative min-h-[100dvh] w-full overflow-x-clip bg-[#FBF8F1] sm:bg-[#0B2419] sm:py-5 sm:px-4">
-      {/* Persistent root-level Wedding Nasheed element mounted & preloaded from initial render */}
+      {/* Persistent root-level Wedding Sound element mounted & preloaded from initial render */}
       <audio
         ref={audioRef}
-        src={weddingNasheedUrl}
+        src={soundUrl}
         preload="auto"
         loop
         playsInline
@@ -152,18 +152,16 @@ export const App: React.FC = () => {
         initial={false}
         animate={{ opacity: cardArrived ? 1 : 0 }}
         transition={{ duration: 0.7, ease: [0.25, 0.08, 0.25, 1] }}
-        className={`pointer-events-none fixed inset-x-0 top-3.5 sm:top-8 mx-auto flex max-w-[430px] justify-end px-3.5 ${
-          cardArrived ? "z-[60]" : "z-40"
-        }`}
+        className={`pointer-events-none fixed inset-x-0 top-3.5 sm:top-8 mx-auto flex max-w-[430px] justify-end px-3.5 ${cardArrived ? "z-[60]" : "z-40"
+          }`}
       >
         <button
           type="button"
           onClick={handleToggleAudio}
           disabled={!cardArrived}
-          aria-label={audioEnabled ? "Mute Wedding Nasheed" : "Play Wedding Nasheed"}
-          className={`flex h-10 w-10 items-center justify-center rounded-lg border border-[#FBF8F1]/65 bg-[#113525]/92 backdrop-blur-md text-[#FBF8F1] shadow-[0_6px_20px_rgba(11,36,25,0.35)] hover:bg-[#1B4D38] transition-colors cursor-pointer ${
-            cardArrived ? "pointer-events-auto" : "pointer-events-none"
-          }`}
+          aria-label={audioEnabled ? "Mute Wedding Sound" : "Play Wedding Sound"}
+          className={`flex h-10 w-10 items-center justify-center rounded-lg border border-[#FBF8F1]/65 bg-[#113525]/92 backdrop-blur-md text-[#FBF8F1] shadow-[0_6px_20px_rgba(11,36,25,0.35)] hover:bg-[#1B4D38] transition-colors cursor-pointer ${cardArrived ? "pointer-events-auto" : "pointer-events-none"
+            }`}
         >
           {audioEnabled ? (
             <Volume2 className="w-4 h-4 animate-pulse" />

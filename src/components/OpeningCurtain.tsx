@@ -167,7 +167,7 @@ function releaseWebGL(res: GlResources | null) {
 /**
  * Seamless Velvet Curtain Video Compositor (`OpeningCurtain.tsx`):
  * - Idle: Instant `<img src="/images/curtain-panel.png" />` (zero black flash) while `<video>` preloads silently
- * - Tap: Starts Wedding Nasheed (`1.8s` ramp) + `video.play()` synchronously inside click handler
+ * - Tap: Starts Wedding Sound (`0.45 -> 0.85` over `0.5s`) + `video.play()` synchronously inside click handler
  * - Playback: 60fps WebGL luma-key `<canvas>` makes bright ivory center mist transparent cleanly over the
  *   live Bismillah & Countdown page, settling page scale `0.97 -> 1.0`, fading final `1.0s` smoothly, and
  *   falling back cleanly if WebGL or video stalls/fails.
@@ -490,9 +490,8 @@ export const OpeningCurtain: React.FC<OpeningCurtainProps> = ({
           aria-modal="true"
           aria-label="Tap anywhere on the emerald velvet curtains to open Owais and Fatima Wedding Invitation"
           tabIndex={0}
-          className={`fixed inset-0 z-50 h-[100dvh] w-full overflow-hidden select-none focus:outline-none ${
-            isScrollLocked ? "pointer-events-auto cursor-pointer" : "pointer-events-none"
-          }`}
+          className={`fixed inset-0 z-50 h-[100dvh] w-full overflow-hidden select-none focus:outline-none ${isScrollLocked ? "pointer-events-auto cursor-pointer" : "pointer-events-none"
+            }`}
         >
           {/* Layer 1: Instant Closed Velvet Curtain Image (zero black flash before tap or video decode) */}
           <motion.img
@@ -561,9 +560,8 @@ export const OpeningCurtain: React.FC<OpeningCurtainProps> = ({
             onEnded={() => {
               finishAndUnmount();
             }}
-            className={`pointer-events-none absolute inset-0 h-full w-full object-cover scale-[1.06] ${
-              renderMode === "video-fallback" ? "z-20" : "-z-10"
-            }`}
+            className={`pointer-events-none absolute inset-0 h-full w-full object-cover scale-[1.06] ${renderMode === "video-fallback" ? "z-20" : "-z-10"
+              }`}
           />
 
           {/* Layer 2: 60fps WebGL Luma-Key Canvas Compositor */}
@@ -628,7 +626,7 @@ export const OpeningCurtain: React.FC<OpeningCurtainProps> = ({
                 style={{ color: "#E6C682" }}
                 className="mt-1 font-sans text-[10px] font-medium tracking-[0.22em] uppercase"
               >
-                With Wedding Nasheed
+                With Wedding Sound
               </p>
             </div>
           </motion.div>

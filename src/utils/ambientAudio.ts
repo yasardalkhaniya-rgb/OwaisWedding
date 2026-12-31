@@ -1,21 +1,20 @@
 /**
- * Leading-silence trim offset in seconds for `src/assets/wedding-nasheed.mp3`.
- * Verified via audio inspection: opening vocal hum begins immediately at 00:00
- * ("Shukran laka rabbi" enters around 00:03).
+ * Leading-silence trim offset in seconds for `src/assets/sound.mp3`.
+ * Skips the ~0.9s quiet lead-in so Bismillahir-Rahmanir-Rahim begins right on tap.
  */
-export const START_OFFSET_SECONDS = 0;
+export const START_OFFSET_SECONDS = 0.9;
 
 const INITIAL_TAP_VOLUME = 0.45;
 const TARGET_VOLUME = 0.85;
 
 /**
- * Controls the single persistent root-mounted `<audio>` element for the Wedding Nasheed:
+ * Controls the single persistent root-mounted `<audio>` element for the Wedding Sound:
  * - Pre-buffers immediately on mount (`attachElement` calls `.load()` once)
  * - Plays synchronously on the very first line of the tap handler (zero delay)
  * - Starts audibly at `0.45` and ramps smoothly to `0.85` over `500ms`
  * - Supports seamless mute/unmute, replay reset, and tab-visibility pause/resume
  */
-class WeddingNasheedPlayer {
+class WeddingSoundPlayer {
   private audio: HTMLAudioElement | null = null;
   private playing = false;
   private fadeRafId: number | null = null;
@@ -151,4 +150,4 @@ class WeddingNasheedPlayer {
   }
 }
 
-export const ambientAudio = new WeddingNasheedPlayer();
+export const ambientAudio = new WeddingSoundPlayer();
