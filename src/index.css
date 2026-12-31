@@ -79,18 +79,24 @@
 
 /* Safe Solid-Color Shimmer & Soft Glow (NEVER uses color: transparent / background-clip: text) */
 @keyframes goldGlowPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     filter: brightness(1) drop-shadow(0 2px 6px rgba(17, 61, 46, 0.16));
   }
+
   50% {
     filter: brightness(1.12) drop-shadow(0 3px 12px rgba(154, 118, 56, 0.36));
   }
 }
 
 @keyframes goldGlowIvoryPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     filter: brightness(1) drop-shadow(0 2px 10px rgba(8, 28, 19, 0.5));
   }
+
   50% {
     filter: brightness(1.12) drop-shadow(0 3px 16px rgba(230, 198, 130, 0.42));
   }
@@ -136,18 +142,24 @@
 
 /* Gentle 3D cloud & lantern sway animations */
 @keyframes cloudDriftSlow {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translate3d(-12px, 0, 0);
   }
+
   50% {
     transform: translate3d(14px, -4px, 12px);
   }
 }
 
 @keyframes lanternSway {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: rotate(-3deg);
   }
+
   50% {
     transform: rotate(3deg);
   }
@@ -162,6 +174,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .gold-shimmer,
   .gold-shimmer-antique,
   .gold-shimmer-ivory {
