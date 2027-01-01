@@ -103,7 +103,16 @@ export const ClosingSection: React.FC = () => {
                 </p>
               </StaggerLineItem>
               <StaggerLineItem>
-                <p className="font-serif italic text-[14.5px] font-medium text-[#225C42]">
+                <p className="mx-auto max-w-[295px] pt-1 font-serif text-[14.5px] leading-snug text-[#1A4A34]">
+                  Beloved grandson of
+                  <br />
+                  <span className="font-semibold text-[#113D2E]">
+                    Marhoom Haroon Rashid &amp; Roshan Haroon Rashid Motiwala
+                  </span>
+                </p>
+              </StaggerLineItem>
+              <StaggerLineItem>
+                <p className="pt-1 font-serif italic text-[14.5px] font-medium text-[#225C42]">
                   Petiwala &amp; Motiwala Families, Relatives &amp; Friends
                 </p>
               </StaggerLineItem>

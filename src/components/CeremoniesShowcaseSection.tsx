@@ -182,7 +182,7 @@ export const CeremoniesShowcaseSection: React.FC<CeremoniesShowcaseSectionProps>
               as="h2"
               direction="right"
               delay={0.05}
-              className="mx-auto inline-block px-4 py-1 font-script text-[44px] sm:text-[48px] leading-[1.24] gold-shimmer-ivory"
+              className="mx-auto inline-block whitespace-nowrap px-2 py-1 font-script text-[36px] sm:text-[40px] leading-[1.28] gold-shimmer-ivory"
             >
               {walima.label}
             </ScriptInkReveal>

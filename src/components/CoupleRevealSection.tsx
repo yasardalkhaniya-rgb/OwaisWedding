@@ -253,7 +253,20 @@ export const CoupleRevealSection: React.FC = () => {
 
           <FadeBlurInOut direction="up" delay={0.12}>
             <p className="mx-auto max-w-[295px] font-serif text-[14px] leading-relaxed text-[#2D5542]">
-              {weddingConfig.verses.hostSalutation}
+              {weddingConfig.verses.hostSalutation
+                .split("Nikah & Dawat-e-Walima")
+                .map((part, idx, arr) => (
+                  <React.Fragment key={idx}>
+                    {part.trimEnd()}
+                    {idx < arr.length - 1 && (
+                      <>
+                        <br />
+                        <span className="whitespace-nowrap">Nikah &amp; Dawat-e-Walima</span>
+                        {arr[idx + 1]?.trimStart() ? <br /> : null}
+                      </>
+                    )}
+                  </React.Fragment>
+                ))}
             </p>
           </FadeBlurInOut>
         </div>

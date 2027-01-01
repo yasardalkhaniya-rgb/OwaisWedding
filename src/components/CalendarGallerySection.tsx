@@ -359,7 +359,7 @@ export const CalendarGallerySection: React.FC<CalendarGallerySectionProps> = ({
                 </motion.div>
               </div>
               <span
-                className={`mt-4 font-serif text-[17px] font-semibold transition-colors ${
+                className={`mt-4 whitespace-nowrap font-serif text-[17px] font-semibold transition-colors ${
                   isWalimaFocused ? "text-[#0B2419]" : "text-[#113D2E]"
                 }`}
               >
